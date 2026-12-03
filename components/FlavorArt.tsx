@@ -107,6 +107,31 @@ const Almond = (p: P) => (
    </g>
 );
 
+const Blueberry = ({ fill = '#55547F', ...p }: P & { fill?: string }) => (
+   <g transform={tf(p)}>
+      <circle r="5.6" fill={fill} stroke={INK} strokeWidth=".6" />
+      <path d="M-2-3.7L0-2.3L2-3.7L1.4-1.3H-1.4Z" fill="#32315A" />
+      <path d="M-3.4 1.7Q-2.6 3.9-.6 4.4" stroke="#fff" strokeOpacity=".5" strokeWidth=".8" fill="none" strokeLinecap="round" />
+   </g>
+);
+
+const Raspberry = (p: P) => (
+   <g transform={tf(p)}>
+      <g fill="#A83C56" stroke="#74243A" strokeWidth=".4">
+         {[[-3, -3], [3, -3], [-4.6, 1.6], [0, 0.4], [4.6, 1.6], [-2.2, 5.2], [2.4, 5.2]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.7" />)}
+      </g>
+      <path d="M-4.5-6L0-4.4L4.5-6L0-8.6Z" fill="#7E9B62" />
+   </g>
+);
+
+/** Sour cherry (no stem). */
+const Cherry = ({ fill = '#8E1F33', ...p }: P & { fill?: string }) => (
+   <g transform={tf(p)}>
+      <circle r="4.8" fill={fill} stroke={INK} strokeWidth=".6" />
+      <path d="M-2.9 .6Q-2.4 2.8-.6 3.3" stroke="#fff" strokeOpacity=".6" strokeWidth=".8" fill="none" strokeLinecap="round" />
+   </g>
+);
+
 /** Square wafer with a fine lattice. */
 const Wafer = ({ c = '#E5C797', ...p }: P & { c?: string }) => (
    <g transform={tf(p)}>
@@ -178,6 +203,11 @@ const TINT: Record<string, [string, string, Vessel]> = {
    'kinder-bueno': ['#F6E8CC', '#D9BD8C', 'cone'],
    'carioca-grand-marnier': ['#6A4030', '#38211B', 'cone'],
    'lila-pause': ['#E6C9DD', '#BE93B6', 'cone'],
+   biscotto: ['#FEFAF0', '#EADFC9', 'coupe'],
+   'yogurt-visciole': ['#FEFBF5', '#ECE2D3', 'coupe'],
+   'ciocco-frutti-di-bosco': ['#8B5848', '#55302A', 'cone'],
+   'dubai-chocolate': ['#8E5E48', '#56322A', 'cone'],
+   mirtillo: ['#8683B4', '#55528A', 'cup'],
 };
 const NEUTRAL: [string, string, Vessel] = ['#FAF1E0', '#E3D3B8', 'coupe'];
 
@@ -371,12 +401,7 @@ const MOTIF: Record<string, () => Motif> = {
    framboise: () => ({
       front: (
          <>
-            <g transform={tf(R)}>
-               <g fill="#A83C56" stroke="#74243A" strokeWidth=".4">
-                  {[[-3, -3], [3, -3], [-4.6, 1.6], [0, 0.4], [4.6, 1.6], [-2.2, 5.2], [2.4, 5.2]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.7" />)}
-               </g>
-               <path d="M-4.5-6L0-4.4L4.5-6L0-8.6Z" fill="#7E9B62" />
-            </g>
+            <Raspberry {...R} />
             <Leaf {...L} x={22} y={88} r={-10} />
          </>
       ),
@@ -554,6 +579,93 @@ const MOTIF: Record<string, () => Motif> = {
                <path d="M-8.4 .4H-5" stroke={GOLD} strokeWidth=".7" strokeLinecap="round" />
             </g>
             <Wafer {...L} r={-16} s={0.85} c="#EBD2A8" />
+         </>
+      ),
+   }),
+   biscotto: () => ({
+      on: <Bits pts={SCATTER} c="#3A2620" d="M-3.2-1.6L2.2-2.4L3.4 1.2L-2.2 2Z" />,
+      front: (
+         <>
+            {/* dark round cookie with a fine embossed rim */}
+            <g transform={tf({ ...R, r: -10 })}>
+               <circle r="8.6" fill="#3A2620" stroke={INK} strokeWidth=".6" />
+               <circle r="6.5" fill="none" stroke="#7A5A4A" strokeWidth=".5" strokeDasharray="1.2 1.3" />
+               <path d="M-2.4-1.2v.1M2.4-1.2v.1M0 2.4v.1M0-3.4v.1M-3 2.2v.1M3 2.2v.1" stroke="#7A5A4A" strokeWidth="1" strokeLinecap="round" />
+               <path d="M-6.2-3.6Q-4.6-6.4-1.6-7.2" stroke="#fff" strokeOpacity=".28" strokeWidth=".8" fill="none" strokeLinecap="round" />
+            </g>
+            {/* broken piece + crumbs */}
+            <g transform={tf({ ...L, r: 18 })}>
+               <path d="M-6.5 3.5A7.5 7.5 0 0 1 6.5 3.5L3.4 2L1 4.2L-1.6 2.4L-4 4.4Z" fill="#3A2620" stroke={INK} strokeWidth=".5" strokeLinejoin="round" />
+               <path d="M-3.6-.6Q0-3 3.6-.6" stroke="#7A5A4A" strokeWidth=".5" fill="none" strokeDasharray="1.2 1.3" />
+            </g>
+            <Bits pts={[[22, 91, 30], [33, 91, -25], [84, 92, 50]]} c="#4A3028" d="M-1.8-1.1L1.4-1.4L1.9 .7L-1.2 1.2Z" />
+         </>
+      ),
+   }),
+   'yogurt-visciole': () => ({
+      on: <><Drizzle c="#8E1F33" y={51} /><Dots pts={[[50, 45], [61, 43], [71, 47]]} c="#8E1F33" r={1.3} /></>,
+      front: (
+         <>
+            {/* a pair of sour cherries on a shared stem */}
+            <g transform={tf(R)}>
+               <path d="M-4.6 .4Q-3.4-8.4 2.6-11.6M5.2 1Q5.4-6 2.6-11.6" stroke="#6E7F4E" strokeWidth=".8" fill="none" strokeLinecap="round" />
+               <Leaf x={2.6} y={-11.6} r={-8} s={0.55} />
+               <Cherry x={-4.8} y={4.2} />
+               <Cherry x={5.4} y={5} s={0.92} fill="#A22A3C" />
+            </g>
+            <g transform={tf(L)}>
+               <path d="M.4-2Q1-8 4.6-10" stroke="#6E7F4E" strokeWidth=".8" fill="none" strokeLinecap="round" />
+               <Cherry x={0} y={2} s={0.9} />
+            </g>
+         </>
+      ),
+   }),
+   'ciocco-frutti-di-bosco': () => ({
+      on: <Drizzle c="#8A2F52" y={50} />,
+      front: (
+         <>
+            <g transform={tf(R)}>
+               <Raspberry x={-2.5} y={0} s={0.95} r={-10} />
+               <g fill="#5B2B4A" stroke="#3A1A30" strokeWidth=".4">
+                  {[[6.4, 3], [10, 4.4], [5.6, 6.6], [9, 8]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.3" />)}
+               </g>
+            </g>
+            <Blueberry {...L} x={25} y={81} s={0.95} />
+            <Cherry x={33} y={89} s={0.62} fill="#A8323E" />
+         </>
+      ),
+   }),
+   'dubai-chocolate': () => ({
+      on: (
+         <>
+            <Drizzle c="#A9C084" y={50} />
+            {/* a hint of kataifi: fine golden threads */}
+            <path d="M44 44q3.5-3 7 0t7 0t7 0M53 40.5q3.5-3 7 0t7 0t7 0M46 57q3.5-3 7 0t7 0t7 0t7 0" stroke="#E6C987" strokeWidth=".7" fill="none" strokeLinecap="round" />
+         </>
+      ),
+      front: (
+         <>
+            {/* broken piece of filled chocolate: pistachio cream and kataifi inside */}
+            <g transform={tf({ ...R, r: -12 })}>
+               <path d="M-9.5-6H5L7-3.4L5.2-1L7.4 1.6L5.2 4L6.2 6H-9.5Z" fill={COCOA} stroke={INK} strokeWidth=".6" strokeLinejoin="round" />
+               <path d="M-7-2.8H4.4L5.6-1L4.6 .8L5.4 2.8H-7Z" fill="#A9C084" />
+               <path d="M-6.2-1.2q1.3-1.3 2.6 0t2.6 0t2.6 0t2.6 0M-6.2 1.2q1.3-1.3 2.6 0t2.6 0t2.6 0t2.4 0" stroke="#EBD49A" strokeWidth=".55" fill="none" strokeLinecap="round" />
+               <path d="M-7.4-4.6H2.6" stroke="#8E5E48" strokeWidth=".6" strokeLinecap="round" />
+            </g>
+            <Pistachio {...L} s={0.85} r={30} />
+         </>
+      ),
+   }),
+   mirtillo: () => ({
+      on: <Dots pts={[[50, 47], [63, 44], [70, 53], [55, 55]]} c="#3B3968" r={1.2} />,
+      front: (
+         <>
+            <g transform={tf(R)}>
+               <Blueberry x={5} y={-4.6} s={0.82} fill="#62608E" />
+               <Blueberry x={-4} y={2} />
+               <Blueberry x={5.6} y={5.6} s={0.7} fill="#4A4874" />
+            </g>
+            <Leaf {...L} x={22} y={88} r={-10} />
          </>
       ),
    }),

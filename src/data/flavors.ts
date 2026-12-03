@@ -22,6 +22,16 @@
  *                       ['M','F']  -> και στα δύο
  *                       []         -> σε κανένα / άγνωστο (δεν εμφανίζεται badge)
  *
+ *    unavailable      Προαιρετικό. Καταστήματα όπου η γεύση ΑΝΗΚΕΙ στο ρεπερτόριο αλλά
+ *                     ΔΕΝ είναι διαθέσιμη σήμερα. Εμφανίζεται στο τέλος της λίστας του
+ *                     καταστήματος, διακριτικά σβησμένη, με την ένδειξη «Μη διαθέσιμο σήμερα»,
+ *                     και ΔΕΝ μετράει στο «N γεύσεις σήμερα» ούτε στο «Βρες τη γεύση σου».
+ *                       shops: ['M'], unavailable: ['F'] -> στη βιτρίνα του Μ, όχι σήμερα στο Φ
+ *                       shops: [],    unavailable: ['F'] -> μόνο στο Φ, όχι σήμερα
+ *                     ΠΡΟΣΟΧΗ: ο ίδιος κωδικός ΔΕΝ μπαίνει ποτέ και στα δύο (shops και
+ *                     unavailable). Όταν η γεύση επιστρέψει στη βιτρίνα, μεταφέρετε τον
+ *                     κωδικό από το unavailable στο shops.
+ *
  *    shopsConfirmed   true  = έχει ελεγχθεί (π.χ. από φωτογραφία της βιτρίνας).
  *                     false = δεν ξέρουμε ακόμα -> βάλτε shops: [] και δεν
  *                             θα εμφανιστεί κανένα badge (δεν μαντεύουμε).
@@ -49,8 +59,12 @@
  *  Πηγή τωρινών δεδομένων:
  *    Μ (Μητροπόλεως 88): φωτογραφίες της βιτρίνας (3 Δεκ 2026) + δύο εποχιακές γεύσεις
  *                        (Μελομακάρονο, Κουραμπιές) που επιβεβαίωσε ο ιδιοκτήτης.
- *    Φ (Τούμπα):         τα προηγούμενα δεδομένα ανά κατάστημα + οι ίδιες δύο εποχιακές
- *                        γεύσεις (Μελομακάρονο, Κουραμπιές).
+ *                        31 διαθέσιμες (συμπεριλαμβάνεται το Biscotto, επιβεβαιωμένο και για τα δύο καταστήματα), καμία στο unavailable.
+ *    Φ (Τούμπα):         λίστα του ιδιοκτήτη με ημερομηνία 22.11.2026 + οι ίδιες δύο εποχιακές
+ *                        γεύσεις (Μελομακάρονο, Κουραμπιές), εγκεκριμένες και για τα δύο
+ *                        καταστήματα. 20 διαθέσιμες σήμερα και 8 μη διαθέσιμες σήμερα
+ *                        (unavailable: ['F']): Ciocco & Frutti di Bosco, Dubai Chocolate, Mokka,
+ *                        Banoffee, Mirtillo, Limone, Ciocco Mars, Carioca & Grand Marnier.
  *  Τα ονόματα ακολουθούν την ορθογραφία στα ταμπελάκια της βιτρίνας του Μ.
  *
  *  ΠΕΡΙΓΡΑΦΕΣ ΠΟΥ ΞΑΝΑΓΡΑΦΤΗΚΑΝ (GR + EN, μόνο από το όνομα/τα υλικά που υπήρχαν ήδη):
@@ -80,6 +94,21 @@
  *                            Chocolate cream with walnut and Grand Marnier.
  *    lila-pause              Κρέμα εμπνευσμένη από τη Lila Pause, με σοκολάτα και γκοφρέτα.
  *                            Cream inspired by Lila Pause, with chocolate and wafer.
+ *
+ *  ΝΕΕΣ ΠΕΡΙΓΡΑΦΕΣ ΓΙΑ ΤΗ ΛΙΣΤΑ ΤΗΣ ΤΟΥΜΠΑΣ (22.11.2026 — GR + EN, γραμμένες ΜΟΝΟ από το όνομα·
+ *  παρακαλούμε ελέγξτε τες):
+ *    yogurt-visciole         Κρέμα γιαουρτιού με βύσσινο (visciole).
+ *                            Yogurt cream with visciole (sour cherries).
+ *    ciocco-frutti-di-bosco  Κρέμα σοκολάτας με φρούτα του δάσους.
+ *                            Chocolate cream with forest fruits.
+ *    dubai-chocolate         Κρέμα σοκολάτας εμπνευσμένη από τη σοκολάτα Ντουμπάι, με φυστίκι
+ *                            και κανταΐφι.
+ *                            Chocolate cream inspired by Dubai chocolate, with pistachio and kataifi.
+ *    mirtillo                Sorbet μύρτιλου, δροσερό και φρουτώδες.
+ *                            Blueberry sorbet, refreshing and fruity.
+ *  Επανήλθε επίσης το Biscotto (και στα δύο καταστήματα) με την παλιά του περιγραφή:
+ *    biscotto                Λευκή κρέμα με κομμάτια σκούρου μπισκότου.
+ *                            White cream with dark cookie pieces.
  * ============================================================================
  */
 
@@ -89,7 +118,11 @@ export type ShopCode = 'M' | 'F';
 export interface Flavor {
    id: string;
    name: string;
+   /** Καταστήματα όπου η γεύση είναι ΔΙΑΘΕΣΙΜΗ σήμερα. */
    shops: ShopCode[];
+   /** Προαιρετικό: καταστήματα όπου η γεύση ανήκει στο ρεπερτόριο αλλά ΔΕΝ είναι διαθέσιμη σήμερα.
+    *  Ένας κωδικός δεν εμφανίζεται ποτέ ταυτόχρονα στο shops και στο unavailable. */
+   unavailable?: ShopCode[];
    shopsConfirmed: boolean;
    photo: string | null;
    /** Προαιρετικό: id εικονογράφησης (components/FlavorArt.tsx) αν διαφέρει από το id της γεύσης. */
@@ -117,10 +150,12 @@ export const flavorData: Record<FlavorCategory, Flavor[]> = {
         desc: { GR: 'Καθαρό φουντούκι από το Πιεμόντε, Ιταλία.', EN: 'Pure Hazelnut originating from Piedmont, Italy.' } },
       { id: 'tiramisu', name: 'Tiramisu', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Ιταλικό γλυκό με τυρί Μασκαρπόνε και λικέρ καφέ.', EN: 'Italian dessert with Mascarpone cheese and coffee liqueur.' } },
-      { id: 'mokka', name: 'Mokka', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
+      { id: 'mokka', name: 'Mokka', shops: ['M'], unavailable: ['F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα με καφέ Espresso και Nescafe.', EN: 'Cream with Espresso coffee and Nescafe.' } },
-      { id: 'stracciatella', name: 'Stracciatella', shops: ['M'], shopsConfirmed: true, photo: null,
+      { id: 'stracciatella', name: 'Stracciatella', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα με κομμάτια σοκολάτας.', EN: 'Cream with chocolate pieces.' } },
+      { id: 'biscotto', name: 'Biscotto', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
+        desc: { GR: 'Λευκή κρέμα με κομμάτια σκούρου μπισκότου.', EN: 'White cream with dark cookie pieces.' } },
       { id: 'kaimaki', name: 'Kaimaki', shops: [], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα με σαλέπι και άρωμα μαστίχας.', EN: 'Cream with salepi and mastic aroma.' } },
       { id: 'fior-di-latte', name: 'Fior di Latte', shops: ['M'], shopsConfirmed: true, photo: null,
@@ -131,17 +166,19 @@ export const flavorData: Record<FlavorCategory, Flavor[]> = {
         desc: { GR: 'Κρέμα με αυγά, πατισερί λεμονιού και μπισκότο κανέλας.', EN: 'Cream with eggs, lemon patisserie, and cinnamon cookie.' } },
       { id: 'pavlova', name: 'Pavlova', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Γλυκό μαρέγκας με σάλτσα φράουλας.', EN: 'Meringue sweet with Strawberry Sauce.' } },
-      { id: 'belem', name: 'Belem', shops: ['M'], shopsConfirmed: true, photo: null,
+      { id: 'belem', name: 'Belem', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Αλατισμένη Καραμέλα.', EN: 'Salted Caramel.' } },
-      { id: 'banoffee', name: 'Banoffee', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
+      { id: 'banoffee', name: 'Banoffee', shops: ['M'], unavailable: ['F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Καραμέλα Toffee και Μπανάνα.', EN: 'Toffee Caramel and Banana.' } },
       { id: 'vanilla', name: 'Vaniglia', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα με εκχύλισμα Βανίλιας Μαδαγασκάρης.', EN: 'Cream with Madagascar Vanilla extract.' } },
       { id: 'yogurt-frutti-di-bosco', name: 'Yogurt & Frutti di Bosco', shops: ['M'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Απαλή κρέμα γιαουρτιού με σάλτσα και φρούτα του δάσους.', EN: 'Smooth yogurt cream with forest-fruit sauce and berries.' } },
-      { id: 'cheese-cake', name: 'Cheese Cake', shops: ['M'], shopsConfirmed: true, photo: null,
+      { id: 'yogurt-visciole', name: 'Yogurt & Visciole', shops: ['F'], shopsConfirmed: true, photo: null,
+        desc: { GR: 'Κρέμα γιαουρτιού με βύσσινο (visciole).', EN: 'Yogurt cream with visciole (sour cherries).' } },
+      { id: 'cheese-cake', name: 'Cheese Cake', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα cheesecake με σάλτσα κόκκινων φρούτων και τρίμμα μπισκότου.', EN: 'Cheesecake cream with red-fruit sauce and biscuit crumbs.' } },
-      { id: 'lotus-biscoff', name: 'Lotus Biscoff', shops: ['M'], shopsConfirmed: true, photo: null,
+      { id: 'lotus-biscoff', name: 'Lotus Biscoff', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα καραμελωμένου μπισκότου, με τριμμένο μπισκότο Lotus Biscoff.', EN: 'Caramelised-biscuit cream with crushed Lotus Biscoff biscuit.' } },
    ],
    chocolate: [
@@ -159,14 +196,18 @@ export const flavorData: Record<FlavorCategory, Flavor[]> = {
         desc: { GR: 'Κρέμα με φυστίκι, καραμέλα και επικάλυψη σοκολάτας.', EN: 'Cream with peanut, caramel and chocolate coating.' } },
       { id: 'bitter', name: 'Cioccolato Bitter', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Sorbet Σοκολάτας 62% (Χωρίς Γάλα).', EN: '62% Chocolate Sorbet (Dairy Free).' } },
-      { id: 'ciocco-mars', name: 'Ciocco Mars', shops: ['M'], shopsConfirmed: true, photo: null,
+      { id: 'ciocco-mars', name: 'Ciocco Mars', shops: ['M'], unavailable: ['F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα σοκολάτας εμπνευσμένη από το Mars, με σοκολάτα και καραμέλα.', EN: 'Chocolate cream inspired by Mars, with chocolate and caramel.' } },
-      { id: 'kinder-bueno', name: 'Kinder Bueno', shops: ['M'], shopsConfirmed: true, photo: null,
+      { id: 'kinder-bueno', name: 'Kinder Bueno', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα εμπνευσμένη από το Kinder Bueno, με σοκολάτα και γκοφρέτα.', EN: 'Cream inspired by Kinder Bueno, with chocolate and wafer.' } },
-      { id: 'carioca-grand-marnier', name: 'Carioca & Grand Marnier', shops: ['M'], shopsConfirmed: true, photo: null,
+      { id: 'carioca-grand-marnier', name: 'Carioca & Grand Marnier', shops: ['M'], unavailable: ['F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα σοκολάτας με καρύδι και Grand Marnier.', EN: 'Chocolate cream with walnut and Grand Marnier.' } },
       { id: 'lila-pause', name: 'Lila Pause', shops: ['M'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα εμπνευσμένη από τη Lila Pause, με σοκολάτα και γκοφρέτα.', EN: 'Cream inspired by Lila Pause, with chocolate and wafer.' } },
+      { id: 'ciocco-frutti-di-bosco', name: 'Ciocco & Frutti di Bosco', shops: [], unavailable: ['F'], shopsConfirmed: true, photo: null,
+        desc: { GR: 'Κρέμα σοκολάτας με φρούτα του δάσους.', EN: 'Chocolate cream with forest fruits.' } },
+      { id: 'dubai-chocolate', name: 'Dubai Chocolate', shops: [], unavailable: ['F'], shopsConfirmed: true, photo: null,
+        desc: { GR: 'Κρέμα σοκολάτας εμπνευσμένη από τη σοκολάτα Ντουμπάι, με φυστίκι και κανταΐφι.', EN: 'Chocolate cream inspired by Dubai chocolate, with pistachio and kataifi.' } },
    ],
    sorbet: [
       { id: 'banana', name: 'Banana', shops: [], shopsConfirmed: true, photo: null,
@@ -175,12 +216,14 @@ export const flavorData: Record<FlavorCategory, Flavor[]> = {
         desc: { GR: 'Sorbet μάνγκο, δροσερό και εξωτικό.', EN: 'Mango sorbet, refreshing and exotic.' } },
       { id: 'fragola', name: 'Fragola', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Sorbet φράουλας, δροσερό και αρωματικό.', EN: 'Strawberry sorbet, refreshing and fragrant.' } },
-      { id: 'limone', name: 'Limone', shops: ['F'], shopsConfirmed: true, photo: null,
+      { id: 'limone', name: 'Limone', shops: [], unavailable: ['F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Sorbet λεμονιού, δροσερό και ζωηρό.', EN: 'Lemon sorbet, refreshing and zesty.' } },
       { id: 'framboise', name: 'Framboise', shops: [], shopsConfirmed: true, photo: null,
         desc: { GR: 'Sorbet βατόμουρου.', EN: 'Raspberry fruit based sorbet.' } },
       { id: 'passion-fruit', name: 'Passion Fruit', shops: [], shopsConfirmed: true, photo: null,
         desc: { GR: 'Sorbet passion fruit, δροσερό και αρωματικό.', EN: 'Passion fruit sorbet, refreshing and aromatic.' } },
+      { id: 'mirtillo', name: 'Mirtillo', shops: [], unavailable: ['F'], shopsConfirmed: true, photo: null,
+        desc: { GR: 'Sorbet μύρτιλου, δροσερό και φρουτώδες.', EN: 'Blueberry sorbet, refreshing and fruity.' } },
    ],
    nosugar: [
       { id: 'pistacchio-0', name: 'Pistacchio 0%', shops: [], shopsConfirmed: false, photo: null,

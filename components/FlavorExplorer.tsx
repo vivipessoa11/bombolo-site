@@ -18,8 +18,8 @@ const norm = (s: string) =>
 
 const CHOC_RE = /choc|σοκολ|cioccolato|ciocco|gianduja|gianduia|nutella|ferrero|bounty|snickers|stracciatella|bitter/;
 /** Finder overrides by id — these win over the category and the name/description match. */
-const CHOC_IDS = new Set(['ciocco-mars', 'kinder-bueno', 'lila-pause', 'carioca-grand-marnier', 'bounty', 'nutella']);
-const NOT_CHOC_IDS = new Set(['lotus-biscoff', 'melomakarono', 'kourabies']);
+const CHOC_IDS = new Set(['ciocco-mars', 'kinder-bueno', 'lila-pause', 'carioca-grand-marnier', 'bounty', 'nutella', 'dubai-chocolate', 'ciocco-frutti-di-bosco']);
+const NOT_CHOC_IDS = new Set(['lotus-biscoff', 'melomakarono', 'kourabies', 'yogurt-visciole', 'mirtillo']);
 const CATEGORY_ORDER: FlavorCategory[] = ['crema', 'chocolate', 'sorbet', 'nosugar'];
 
 const ITEMS: Item[] = (() => {
@@ -42,7 +42,10 @@ const ITEMS: Item[] = (() => {
    );
 })();
 
+/** Available in this shop today. Every count and the finder use ONLY this. */
 const inShop = (f: Item, shop: ShopCode) => f.shops.includes(shop);
+/** In this shop's repertoire but not available today (`shops` wins if a code is ever in both). */
+const restingIn = (f: Item, shop: ShopCode) => !inShop(f, shop) && (f.unavailable?.includes(shop) ?? false);
 /** No-sugar flavours whose availability is not confirmed: listed only under the No Sugar filter. */
 const isUnconfirmedNoSugar = (f: Item) => f.noSugar && !f.shopsConfirmed;
 
@@ -61,6 +64,7 @@ const COPY = {
       title: 'Οι γεύσεις μας',
       today: (n: number) => (n === 1 ? '1 γεύση σήμερα' : `${n} γεύσεις σήμερα`),
       seasonal: 'Χριστουγεννιάτικο',
+      unavailable: 'Μη διαθέσιμο σήμερα',
       kicker: 'Εξερευνήστε τις Γεύσεις',
       shopsLabel: 'Επιλέξτε κατάστημα',
       shop: { M: 'Μητροπόλεως 88', F: 'Γρ. Λαμπράκη 150, Τούμπα' } as Record<ShopCode, string>,
@@ -95,6 +99,7 @@ const COPY = {
       title: 'Our Flavours',
       today: (n: number) => (n === 1 ? '1 flavour today' : `${n} flavours today`),
       seasonal: 'Festive',
+      unavailable: 'Not available today',
       kicker: 'Explore Flavors',
       shopsLabel: 'Choose a shop',
       shop: { M: 'Mitropoleos 88', F: 'Toumba' } as Record<ShopCode, string>,
@@ -136,6 +141,8 @@ const CSS = `
 .fx-thumb{transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .fx-card{transition:opacity .35s ease,box-shadow .35s ease,border-color .35s ease,transform .35s ease}
 .fx-card:hover{box-shadow:0 14px 32px -18px rgba(43,26,23,.45);border-color:rgba(197,154,59,.75)}
+.fx-card[data-off="true"]:hover{box-shadow:0 10px 24px -18px rgba(43,26,23,.35);border-color:rgba(43,26,23,.28)}
+.fx-off-art{filter:grayscale(1);opacity:.55}
 .fx-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
 .fx-more[data-open="true"]{grid-template-rows:1fr}
 .fx-more>div{overflow:hidden;min-height:0}
@@ -198,16 +205,27 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
    const infoTriggerRef = useRef<HTMLButtonElement | null>(null);
    const popupOkRef = useRef<HTMLButtonElement | null>(null);
 
-   /* ----- visible list: current shop + category + search ----- */
-   const visible = useMemo(() => {
+   /* ----- lists for the current shop + category + search -----
+      visible = available today (the only list that is counted and used by the finder)
+      resting = in the shop's repertoire but not available today (shown after, never counted) */
+   const { visible, resting } = useMemo(() => {
       const q = norm(query.trim());
-      return ITEMS.filter((f) => {
-         const listed = cat === 'nosugar'
-            ? f.noSugar && (inShop(f, shop) || isUnconfirmedNoSugar(f))
-            : inShop(f, shop) && (cat === 'all' || f.category === cat);
-         return listed && (!q || f.haystack.includes(q));
-      });
+      const inCat = (f: Item) => (cat === 'nosugar' ? f.noSugar : cat === 'all' || f.category === cat);
+      const found = (f: Item) => !q || f.haystack.includes(q);
+      return {
+         visible: ITEMS.filter((f) => {
+            const listed = cat === 'nosugar'
+               ? f.noSugar && (inShop(f, shop) || isUnconfirmedNoSugar(f))
+               : inShop(f, shop) && inCat(f);
+            return listed && found(f);
+         }),
+         resting: ITEMS.filter((f) => restingIn(f, shop) && inCat(f) && found(f)),
+      };
    }, [shop, cat, query]);
+   const cards = useMemo(
+      () => [...visible.map((f) => ({ f, off: false })), ...resting.map((f) => ({ f, off: true }))],
+      [visible, resting],
+   );
 
    /* ----- guided finder ----- */
    const finderActive = answers.texture !== null || answers.choc !== null || answers.sugar !== null;
@@ -470,7 +488,7 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
                </div>
             )}
 
-            {visible.length === 0 ? (
+            {cards.length === 0 ? (
                <div className="text-center rounded-2xl border border-dashed border-brand-gold/60 bg-brand-cream/40 px-6 py-12">
                   <div className="w-20 h-20 mx-auto mb-4 opacity-80"><FlavorArt id="" /></div>
                   <p className="font-serif text-xl text-brand-dark mb-1">{t.emptyTitle}</p>
@@ -485,19 +503,23 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
                </div>
             ) : (
                <ul key={gridKey} data-dir={dir} className="fx-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 list-none p-0 m-0">
-                  {visible.map((f, i) => {
+                  {cards.map(({ f, off }, i) => {
                      const open = openId === f.id;
-                     const match = finderActive && isMatch(f);
-                     const dim = finderActive && !match;
+                     // Unavailable flavours never match the finder: no highlight, not counted.
+                     const match = !off && finderActive && isMatch(f);
+                     const dim = !off && finderActive && !match;
                      const shopsHere = SHOP_ORDER.filter((s) => f.shops.includes(s));
                      return (
                         <li
                            key={f.id}
                            data-open={open}
+                           data-off={off}
                            style={{ '--i': Math.min(i, 14) } as React.CSSProperties}
-                           className={`fx-card fx-enter relative flex flex-col rounded-2xl bg-[#FFFDF9] border shadow-[0_6px_20px_-14px_rgba(43,26,23,0.35)] ${match
-                              ? 'border-brand-gold ring-2 ring-brand-gold ring-offset-2 ring-offset-white'
-                              : 'border-brand-gold/40'} ${dim ? 'opacity-40 hover:opacity-100 focus-within:opacity-100' : ''}`}
+                           className={`fx-card fx-enter relative flex flex-col rounded-2xl border ${off
+                              ? 'bg-[#F3EDE2] border-brand-dark/15 shadow-none'
+                              : `bg-[#FFFDF9] shadow-[0_6px_20px_-14px_rgba(43,26,23,0.35)] ${match
+                                 ? 'border-brand-gold ring-2 ring-brand-gold ring-offset-2 ring-offset-white'
+                                 : 'border-brand-gold/40'}`} ${dim ? 'opacity-40 hover:opacity-100 focus-within:opacity-100' : ''}`}
                         >
                            {match && (
                               <span className="absolute -top-2.5 left-3 z-10 rounded-full bg-brand-dark text-brand-gold text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow">
@@ -512,10 +534,15 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
                               className={`fx-trigger flex-1 flex flex-col items-center text-center w-full rounded-2xl px-3 sm:px-5 pt-5 pb-3 ${FOCUS}`}
                            >
                               <span className="relative block mb-3">
-                                 <span className="fx-art block w-24 h-24 sm:w-28 sm:h-28">
+                                 <span className={`fx-art block w-24 h-24 sm:w-28 sm:h-28 ${off ? 'fx-off-art' : ''}`}>
                                     <FlavorArt id={f.art ?? f.id} className="w-full h-full" />
                                  </span>
-                                 {f.tag === 'seasonal' && (
+                                 {off && (
+                                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#FBF7F0] border border-brand-dark/25 px-2.5 py-0.5 font-serif italic text-[11px] leading-4 text-brand-dark/80">
+                                       {t.unavailable}
+                                    </span>
+                                 )}
+                                 {!off && f.tag === 'seasonal' && (
                                     <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-cream border border-brand-gold px-2.5 py-0.5 font-serif italic text-[11px] leading-4 text-brand-dark shadow-[0_2px_6px_-3px_rgba(43,26,23,0.5)]">
                                        <span className="w-1 h-1 rotate-45 bg-brand-gold shrink-0" aria-hidden="true" />
                                        {t.seasonal}
@@ -523,8 +550,8 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
                                     </span>
                                  )}
                               </span>
-                              <span className="font-serif font-bold text-base sm:text-lg text-brand-dark leading-snug">{f.name}</span>
-                              <span className="mt-1.5 mb-1 h-px w-6 bg-brand-gold" aria-hidden="true" />
+                              <span className={`font-serif font-bold text-base sm:text-lg leading-snug ${off ? 'text-brand-dark/80' : 'text-brand-dark'}`}>{f.name}</span>
+                              <span className={`mt-1.5 mb-1 h-px w-6 ${off ? 'bg-brand-dark/25' : 'bg-brand-gold'}`} aria-hidden="true" />
                               <span className={`mt-1 text-[13px] sm:text-sm leading-relaxed text-brand-text/85 ${open ? '' : 'fx-clamp'}`}>
                                  {f.desc[language]}
                               </span>
@@ -541,12 +568,18 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
                                        <dt className="sr-only">{t.catsLabel}</dt>
                                        <dd className="font-serif italic text-brand-berry">{t.cats[f.category]}</dd>
                                     </div>
+                                    {off && (
+                                       <div>
+                                          <dt className="font-bold uppercase tracking-widest text-[10px] text-brand-dark/70">{t.unavailable}</dt>
+                                          <dd>{t.shopShort[shop]}</dd>
+                                       </div>
+                                    )}
                                     {shopsHere.length > 0 ? (
                                        <div>
                                           <dt className="font-bold uppercase tracking-widest text-[10px] text-brand-dark/70">{t.availableAt}</dt>
                                           <dd>{shopsHere.map((s) => t.shopShort[s]).join(' · ')}</dd>
                                        </div>
-                                    ) : (
+                                    ) : !off && (
                                        <div><dd className="italic">{t.askStore}</dd></div>
                                     )}
                                  </dl>
