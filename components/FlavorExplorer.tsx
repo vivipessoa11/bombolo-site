@@ -16,7 +16,10 @@ type Item = Flavor & { category: FlavorCategory; creamy: boolean; chocolate: boo
 const norm = (s: string) =>
    s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ς/g, 'σ');
 
-const CHOC_RE = /choc|σοκολ|cioccolato|ciocco|gianduja|nutella|ferrero|bounty|snickers|stracciatella|bitter/;
+const CHOC_RE = /choc|σοκολ|cioccolato|ciocco|gianduja|gianduia|nutella|ferrero|bounty|snickers|stracciatella|bitter/;
+/** Finder overrides by id — these win over the category and the name/description match. */
+const CHOC_IDS = new Set(['ciocco-mars', 'kinder-bueno', 'lila-pause', 'carioca-grand-marnier', 'bounty', 'nutella']);
+const NOT_CHOC_IDS = new Set(['lotus-biscoff', 'melomakarono', 'kourabies']);
 const CATEGORY_ORDER: FlavorCategory[] = ['crema', 'chocolate', 'sorbet', 'nosugar'];
 
 const ITEMS: Item[] = (() => {
@@ -32,7 +35,7 @@ const ITEMS: Item[] = (() => {
             category,
             haystack,
             creamy: textureCat ? textureCat !== 'sorbet' : !haystack.includes('sorbet'),
-            chocolate: category === 'chocolate' || CHOC_RE.test(haystack),
+            chocolate: !NOT_CHOC_IDS.has(f.id) && (category === 'chocolate' || CHOC_IDS.has(f.id) || CHOC_RE.test(haystack)),
             noSugar: category === 'nosugar',
          };
       }),
@@ -55,7 +58,9 @@ const SHOP_COUNT: Record<ShopCode, number> = {
 
 const COPY = {
    GR: {
-      title: 'Περισσότερες από 40 Γεύσεις',
+      title: 'Οι γεύσεις μας',
+      today: (n: number) => (n === 1 ? '1 γεύση σήμερα' : `${n} γεύσεις σήμερα`),
+      seasonal: 'Χριστουγεννιάτικο',
       kicker: 'Εξερευνήστε τις Γεύσεις',
       shopsLabel: 'Επιλέξτε κατάστημα',
       shop: { M: 'Μητροπόλεως 88', F: 'Γρ. Λαμπράκη 150, Τούμπα' } as Record<ShopCode, string>,
@@ -87,7 +92,9 @@ const COPY = {
       close: 'Κλείσιμο',
    },
    EN: {
-      title: 'Over 40 Flavors',
+      title: 'Our Flavours',
+      today: (n: number) => (n === 1 ? '1 flavour today' : `${n} flavours today`),
+      seasonal: 'Festive',
       kicker: 'Explore Flavors',
       shopsLabel: 'Choose a shop',
       shop: { M: 'Mitropoleos 88', F: 'Toumba' } as Record<ShopCode, string>,
@@ -272,6 +279,9 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
          <header className="text-center mb-8 md:mb-10">
             <p className="text-brand-dark/70 text-xs font-bold uppercase tracking-[0.25em] mb-3">{t.kicker}</p>
             <h3 id={`${uid}-title`} className="font-serif text-3xl md:text-4xl text-brand-dark">{t.title}</h3>
+            <p className="mt-2 font-serif italic text-base md:text-lg text-brand-berry">
+               {t.today(SHOP_COUNT[shop])} <span className="text-brand-gold" aria-hidden="true">·</span> {t.shopShort[shop]}
+            </p>
             <div className="mt-4 flex items-center justify-center gap-3" aria-hidden="true">
                <span className="h-px w-14 md:w-24 bg-gradient-to-r from-transparent to-brand-gold" />
                <span className="w-1.5 h-1.5 rotate-45 bg-brand-gold" />
@@ -501,8 +511,17 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
                               onClick={() => setOpenId(open ? null : f.id)}
                               className={`fx-trigger flex-1 flex flex-col items-center text-center w-full rounded-2xl px-3 sm:px-5 pt-5 pb-3 ${FOCUS}`}
                            >
-                              <span className="fx-art block w-24 h-24 sm:w-28 sm:h-28 mb-3">
-                                 <FlavorArt id={f.art ?? f.id} className="w-full h-full" />
+                              <span className="relative block mb-3">
+                                 <span className="fx-art block w-24 h-24 sm:w-28 sm:h-28">
+                                    <FlavorArt id={f.art ?? f.id} className="w-full h-full" />
+                                 </span>
+                                 {f.tag === 'seasonal' && (
+                                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-cream border border-brand-gold px-2.5 py-0.5 font-serif italic text-[11px] leading-4 text-brand-dark shadow-[0_2px_6px_-3px_rgba(43,26,23,0.5)]">
+                                       <span className="w-1 h-1 rotate-45 bg-brand-gold shrink-0" aria-hidden="true" />
+                                       {t.seasonal}
+                                       <span className="w-1 h-1 rotate-45 bg-brand-gold shrink-0" aria-hidden="true" />
+                                    </span>
+                                 )}
                               </span>
                               <span className="font-serif font-bold text-base sm:text-lg text-brand-dark leading-snug">{f.name}</span>
                               <span className="mt-1.5 mb-1 h-px w-6 bg-brand-gold" aria-hidden="true" />

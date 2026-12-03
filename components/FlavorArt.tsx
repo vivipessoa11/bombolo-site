@@ -93,6 +93,28 @@ const Peanut = (p: P) => (
    </g>
 );
 
+const Walnut = (p: P) => (
+   <g transform={tf(p)}>
+      <path d="M0-7C5-7 7.5-3 7 1C6.5 6 3 7.5 0 7.5C-3 7.5-6.5 6-7 1C-7.5-3-5-7 0-7Z" fill="#C49A68" stroke={INK} strokeWidth=".6" />
+      <path d="M0-7V7.5M-3.9-3.6Q-1.5-2-3.7 .4Q-1.6 2-3.5 4.6M3.9-3.6Q1.5-2 3.7 .4Q1.6 2 3.5 4.6" stroke="#8A6238" strokeWidth=".6" fill="none" strokeLinecap="round" />
+   </g>
+);
+
+const Almond = (p: P) => (
+   <g transform={tf(p)}>
+      <path d="M0-8.5C5-3.5 5.2 4 0 8.5C-5.2 4-5-3.5 0-8.5Z" fill="#C2915C" stroke={INK} strokeWidth=".6" />
+      <path d="M0-5.5V5.5M-2.1-2.5Q-2.8 1-1.8 4M2.1-2.5Q2.8 1 1.8 4" stroke="#8E6238" strokeWidth=".5" fill="none" strokeLinecap="round" />
+   </g>
+);
+
+/** Square wafer with a fine lattice. */
+const Wafer = ({ c = '#E5C797', ...p }: P & { c?: string }) => (
+   <g transform={tf(p)}>
+      <rect x="-6" y="-6" width="12" height="12" rx="1" fill={c} stroke={INK} strokeWidth=".6" />
+      <path d="M-2-6V6M2-6V6M-6-2H6M-6 2H6" stroke="#B08A5B" strokeWidth=".5" />
+   </g>
+);
+
 /** Wavy drizzle across the scoop (clipped to it). */
 const Drizzle = ({ c, y = 49 }: { c: string; y?: number }) => (
    <path d={`M38 ${y}q5.5 8 11 0t11 0t11 0t11 0`} stroke={c} strokeWidth="2.3" fill="none" strokeLinecap="round" />
@@ -147,6 +169,16 @@ const TINT: Record<string, [string, string, Vessel]> = {
    limone: ['#F6E9A2', '#E3CD64', 'cup'],
    framboise: ['#C55872', '#8B2E3E', 'cup'],
    'passion-fruit': ['#F1BD58', '#D59230', 'cup'],
+   'yogurt-frutti-di-bosco': ['#FEFBF5', '#ECE2D3', 'coupe'],
+   'cheese-cake': ['#FBF0D2', '#E6D09A', 'coupe'],
+   'lotus-biscoff': ['#E2B57E', '#BC8444', 'coupe'],
+   biscotto: ['#FBF3E2', '#E6D7BB', 'coupe'],
+   melomakarono: ['#EBBB74', '#C68A3C', 'coupe'],
+   kourabies: ['#FFFFFF', '#ECE5D9', 'coupe'],
+   'ciocco-mars': ['#9C6847', '#643B28', 'cone'],
+   'kinder-bueno': ['#F6E8CC', '#D9BD8C', 'cone'],
+   'carioca-grand-marnier': ['#6A4030', '#38211B', 'cone'],
+   'lila-pause': ['#E6C9DD', '#BE93B6', 'cone'],
 };
 const NEUTRAL: [string, string, Vessel] = ['#FAF1E0', '#E3D3B8', 'coupe'];
 
@@ -360,6 +392,187 @@ const MOTIF: Record<string, () => Motif> = {
                <path d="M0-2.6v.6M-2.6-.4l.4.5M2.6-.4l-.4.5M-1.4 2.6l.3-.5M1.6 2.6l-.3-.5" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
             </g>
             <Leaf {...L} x={22} y={88} r={-10} />
+         </>
+      ),
+   }),
+   'yogurt-frutti-di-bosco': () => ({
+      on: <Drizzle c="#7A2F4E" y={50} />,
+      front: (
+         <>
+            <g transform={tf(R)}>
+               {/* blueberry */}
+               <circle cx="-4" cy="2.5" r="5.6" fill="#55547F" stroke={INK} strokeWidth=".6" />
+               <path d="M-6-1.2L-4 .2L-2-1.2L-2.6 1.2H-5.4Z" fill="#32315A" />
+               <path d="M-7.4 4.2Q-6.6 6.4-4.6 6.9" stroke="#fff" strokeOpacity=".5" strokeWidth=".8" fill="none" strokeLinecap="round" />
+               {/* blackberry */}
+               <g fill="#5B2B4A" stroke="#3A1A30" strokeWidth=".4">
+                  {[[4, -6], [7.6, -4.4], [3, -2.6], [6.6, -.8], [9.4, -1.4], [5, 2]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.3" />)}
+               </g>
+            </g>
+            {/* redcurrants */}
+            <g transform={tf(L)}>
+               <path d="M-4 3Q-3-6 3-9M4 1Q4-5 3-9" stroke="#7E9B62" strokeWidth=".7" fill="none" strokeLinecap="round" />
+               <circle cx="-4" cy="4" r="3.5" fill="#A8323E" stroke={INK} strokeWidth=".5" />
+               <circle cx="4.2" cy="2.4" r="3.1" fill="#B8424C" stroke={INK} strokeWidth=".5" />
+               <path d="M-5.8 3.4v.1M2.6 1.8v.1" stroke="#fff" strokeOpacity=".7" strokeWidth="1.1" strokeLinecap="round" />
+            </g>
+         </>
+      ),
+   }),
+   'cheese-cake': () => ({
+      on: <><Drizzle c="#B04A5A" y={47} /><Bits pts={[[48, 55, 20], [57, 56, -30], [66, 55, 50], [74, 57, -10]]} c="#B88A58" d="M-2-1L1.6-1.4L2 .8L-1.4 1.2Z" /></>,
+      front: (
+         <>
+            {/* slice: glaze, cream, biscuit base */}
+            <g transform={tf({ ...R, r: -8 })}>
+               <path d="M-9-5.5L9-2.5V3.6H-9Z" fill="#FFF8E4" stroke={INK} strokeWidth=".6" strokeLinejoin="round" />
+               <path d="M-9-5.5L9-2.5V-.6L-9-3.4Z" fill="#B04A5A" />
+               <path d="M-9 3.6H9V6.6H-9Z" fill="#B88A58" stroke={INK} strokeWidth=".6" strokeLinejoin="round" />
+               <path d="M-6 5.1v.1M-2 5.3v.1M2.4 5v.1M6 5.3v.1" stroke="#7A4E33" strokeWidth=".9" strokeLinecap="round" />
+            </g>
+            <Strawberry {...L} s={0.8} r={-12} />
+         </>
+      ),
+   }),
+   'lotus-biscoff': () => ({
+      back: (
+         <g transform="translate(74 35) rotate(26)">
+            <path d="M-6.5-13.5q1.6-2 3.2 0q1.7-2 3.3 0q1.6-2 3.3 0q1.6-2 3.2 0V13.5q-1.6 2-3.2 0q-1.7 2-3.3 0q-1.6 2-3.3 0q-1.6 2-3.2 0Z" fill="#C4853F" stroke={INK} strokeWidth=".7" strokeLinejoin="round" />
+            <rect x="-4.3" y="-10.5" width="8.6" height="21" rx="1" fill="none" stroke="#8A5220" strokeWidth=".5" />
+            <path d="M-2-6.5H2M-2-3.5H2M-2-.5H2" stroke="#8A5220" strokeWidth=".6" strokeLinecap="round" />
+         </g>
+      ),
+      on: <Bits pts={SCATTER.slice(0, 6)} c="#8A5220" d="M-2-1.2L1.6-1.6L2.2 .8L-1.4 1.4Z" />,
+      front: (
+         <>
+            <g transform={tf({ ...R, r: -14 })}>
+               <path d="M-8-5H3.5L5-2.4L3.2 0L5.2 2.6L3.5 5H-8Z" fill="#C4853F" stroke={INK} strokeWidth=".6" strokeLinejoin="round" />
+               <path d="M-5.6-2.6H.6V2.6H-5.6Z" fill="none" stroke="#8A5220" strokeWidth=".5" />
+            </g>
+            <Bits pts={[[25, 82, 30], [31, 87, -20], [23, 89, 70]]} c="#B0733A" d="M-2.6-1.6L2-2L2.8 1L-1.8 1.8Z" />
+         </>
+      ),
+   }),
+   biscotto: () => ({
+      on: <Bits pts={SCATTER.slice(0, 7)} c="#3E2A22" d="M-3-2L2.4-2.6L3.4 1L-2 2.4Z" />,
+      front: (
+         <>
+            {/* dark sandwich cookie, seen from above */}
+            <g transform={tf(R)}>
+               <circle r="8.8" fill="#43291F" stroke={INK} strokeWidth=".6" />
+               <circle r="6.4" fill="none" stroke="#7A5A48" strokeWidth=".5" strokeDasharray="1.4 1.2" />
+               <path d="M-2.6-1.6v.1M2.6-1.6v.1M0 2.4v.1M-2.8 2.2v.1M2.8 2.2v.1M0-3.4v.1" stroke="#8E6A56" strokeWidth="1.1" strokeLinecap="round" />
+            </g>
+            {/* broken half with its cream layer */}
+            <g transform={tf({ ...L, r: -20 })}>
+               <path d="M-7 1A7 7 0 0 1 7 1L4.4-.6L2 1.4L-.6-.4L-3.4 1.4Z" fill="#43291F" stroke={INK} strokeWidth=".5" strokeLinejoin="round" />
+               <path d="M-6.6 3.4L-3.4 2.4L-.6 3.6L2 2.6L4.4 3.6L6.6 3" stroke="#FFFBF2" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+            </g>
+         </>
+      ),
+   }),
+   melomakarono: () => ({
+      on: <Drizzle c="#A9661A" />,
+      front: (
+         <>
+            {/* oval syrup-soaked cookie with chopped walnut */}
+            <g transform={tf({ ...R, r: -12 })}>
+               <ellipse rx="10" ry="6.6" fill="#A5632F" stroke={INK} strokeWidth=".6" />
+               <path d="M-6.4-2.6Q0-6.4 6.4-2.6" stroke="#D49A52" strokeWidth=".7" fill="none" strokeLinecap="round" />
+               <g fill="#E6CFA4" stroke="#8A6238" strokeWidth=".3">
+                  <path d="M-4.6-.8L-2.2-1.6L-1.6 .6L-4 1.2Z" />
+                  <path d="M.2-2.2L2.6-2L2.4 .4L0 .2Z" />
+                  <path d="M3.6 .8L5.8 .2L6 2.2L3.8 2.6Z" />
+                  <path d="M-1.6 2L.8 1.8L1 3.8L-1.4 3.8Z" />
+               </g>
+            </g>
+            <Drop x={80} y={93} fill="#E2A52E" stroke="#9A6A14" s={0.5} r={-10} />
+            <Walnut {...L} s={0.9} r={-15} />
+         </>
+      ),
+   }),
+   kourabies: () => ({
+      on: <Dots pts={SPECKS} c="#D8CBB5" r={0.7} />,
+      front: (
+         <>
+            {/* domed shortbread under icing sugar */}
+            <g transform={tf(R)}>
+               <path d="M-9.5 3.4Q-9.5-7.6 0-7.6Q9.5-7.6 9.5 3.4Q0 7-9.5 3.4Z" fill="#E9D3A4" stroke={INK} strokeWidth=".6" strokeLinejoin="round" />
+               <path d="M-8.6 1.6Q-8.6-6.6 0-6.6Q8.6-6.6 8.6 1.6Q5.4 3.2 3 1.6Q0 3.6-3 1.6Q-5.6 3.2-8.6 1.6Z" fill="#FFFFFF" />
+               <path d="M-5-2.4Q-3-5 0-5.2" stroke="#E4DACA" strokeWidth=".8" fill="none" strokeLinecap="round" />
+            </g>
+            {/* dusting of icing sugar */}
+            <g fill="#FFFFFF" stroke="#CDBFA6" strokeWidth=".3">
+               {[[81, 90, 1.1], [86, 93, .8], [103, 86, .9], [99, 92, 1.1], [92, 95, .8], [78, 84, .7], [105, 78, .7], [93, 68, .8], [86, 71, .6], [100, 70, .6]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}
+            </g>
+            <Almond {...L} s={0.9} r={28} />
+         </>
+      ),
+   }),
+   'ciocco-mars': () => ({
+      on: <Drizzle c="#DBA44F" />,
+      front: (
+         <>
+            {/* generic chocolate bar, cut to show the caramel layer */}
+            <g transform={tf({ ...R, r: -14 })}>
+               <rect x="-10" y="-5.5" width="20" height="11" rx="2.4" fill={COCOA} stroke={INK} strokeWidth=".6" />
+               <path d="M-7.6-3.2H7.6V-.4H-7.6Z" fill="#DBA44F" />
+               <path d="M-7.6-.4H7.6V3.2H-7.6Z" fill="#B98B62" />
+               <path d="M-6-4.4Q-3-5.4 0-4.4T6-4.4" stroke="#8E5E48" strokeWidth=".6" fill="none" strokeLinecap="round" />
+            </g>
+            <Drop {...L} fill="#DBA44F" stroke="#9A6226" s={0.8} r={10} />
+         </>
+      ),
+   }),
+   'kinder-bueno': () => ({
+      on: <path d="M38 47q5.5 7 11 0t11 0t11 0t11 0M38 56q5.5 6 11 0t11 0t11 0t11 0" stroke={COCOA} strokeWidth="2" fill="none" strokeLinecap="round" />,
+      front: (
+         <>
+            {/* domed, segmented wafer bar with a fine drizzle */}
+            <g transform={tf({ ...R, r: -16 })}>
+               <path d="M-11 4.6V0Q-11-5-7.3-5Q-3.7-5-3.7 0Q-3.7-5 0-5Q3.7-5 3.7 0Q3.7-5 7.3-5Q11-5 11 0V4.6Z" fill="#8E5E48" stroke={INK} strokeWidth=".6" strokeLinejoin="round" />
+               <path d="M-3.7 0V4.6M3.7 0V4.6" stroke={INK} strokeWidth=".5" />
+               <path d="M-10-1.6L-6.4-3.6L-2.6-1.2L1-3.6L4.8-1.2L8.6-3.4" stroke="#E8D3A8" strokeWidth=".7" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+            </g>
+            <Wafer {...L} r={18} s={0.95} />
+         </>
+      ),
+   }),
+   'carioca-grand-marnier': () => ({
+      front: (
+         <>
+            <Walnut x={52} y={50} s={0.72} r={-25} />
+            <Walnut x={67} y={47} s={0.66} r={30} />
+            {/* tiny liqueur glass */}
+            <g transform={tf(R)}>
+               <path d="M-6-9H6L4.2 .6Q0 3-4.2 .6Z" fill="#fff" fillOpacity=".7" stroke={INK} strokeWidth=".7" strokeLinejoin="round" />
+               <path d="M-5.2-4.6H5.2L4.2 .6Q0 3-4.2 .6Z" fill="#D98A2B" />
+               <path d="M-3.6-3.2Q-3.2-.4-1.8 .6" stroke="#fff" strokeOpacity=".65" strokeWidth=".8" fill="none" strokeLinecap="round" />
+               <path d="M0 2.2V8M-4.4 8.6H4.4" stroke={INK} strokeWidth=".8" strokeLinecap="round" />
+            </g>
+            <Walnut {...L} s={0.9} r={-15} />
+         </>
+      ),
+   }),
+   'lila-pause': () => ({
+      back: (
+         <g transform="translate(74 35) rotate(28)">
+            <rect x="-4.6" y="-14" width="9.2" height="28" rx="1.4" fill="#8E5E48" stroke={INK} strokeWidth=".7" />
+            <path d="M-4.6-7H4.6M-4.6 0H4.6M-4.6 7H4.6" stroke={COCOA} strokeWidth=".6" />
+         </g>
+      ),
+      on: <Drizzle c={COCOA} y={50} />,
+      front: (
+         <>
+            {/* bar in a plain purple wrapper, one end unwrapped */}
+            <g transform={tf({ ...R, r: -14 })}>
+               <rect x="-2" y="-4.6" width="12.4" height="9.2" rx="1.4" fill="#8E5E48" stroke={INK} strokeWidth=".6" />
+               <path d="M4.2-4.6V4.6" stroke={COCOA} strokeWidth=".6" />
+               <path d="M-10.6-5.4H0L1.8-3.2L.2-1.2L2 1L.2 3.2L1.4 5.4H-10.6Z" fill="#6E4C92" stroke={INK} strokeWidth=".6" strokeLinejoin="round" />
+               <path d="M-8.4-2.4H-3" stroke="#CDB6E2" strokeWidth=".9" strokeLinecap="round" />
+               <path d="M-8.4 .4H-5" stroke={GOLD} strokeWidth=".7" strokeLinecap="round" />
+            </g>
+            <Wafer {...L} r={-16} s={0.85} c="#EBD2A8" />
          </>
       ),
    }),
