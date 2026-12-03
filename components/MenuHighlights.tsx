@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { IceCream, Coffee, Cake, UtensilsCrossed, Star, Box, Snowflake, Flame, Cloud, Heart, Droplet, ChevronDown, Info, X, Sparkles } from 'lucide-react';
+import { IceCream, Coffee, Cake, UtensilsCrossed, Star, Box, Snowflake, Flame, Cloud, Heart, Droplet } from 'lucide-react';
 import { Language } from '../App';
 import { Reveal } from './Reveal';
 import caffeAffogato from '../src/assets/CAFFE AFFOGATO.webp';
 import waffleImage from '../src/assets/waffle.webp';
 import bitterImage from '../src/assets/bitter.webp';
+import FlavorExplorer from './FlavorExplorer';
 
 type Category = 'gelato' | 'waffles' | 'coffee' | 'sweets';
-type FlavorCategory = 'crema' | 'chocolate' | 'sorbet' | 'nosugar';
 
 interface MenuHighlightsProps {
    language: Language;
@@ -15,8 +15,6 @@ interface MenuHighlightsProps {
 
 const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
    const [activeCategory, setActiveCategory] = useState<Category>('gelato');
-   const [activeFlavorCategory, setActiveFlavorCategory] = useState<FlavorCategory | null>(null);
-   const [showNoSugarInfo, setShowNoSugarInfo] = useState(false);
 
    // Translation Helper
    const t = {
@@ -42,14 +40,6 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
       togo: language === 'GR' ? 'Οικογενειακές Συσκευασίες' : 'Gelato To Go',
       togoDesc: language === 'GR' ? 'Για το σπίτι.' : 'Family Packs.',
       extraTopping: language === 'GR' ? '+ Διαθέσιμο Έξτρα Topping' : '+ Extra Topping Available',
-      flavorsTitle: language === 'GR' ? 'Περισσότερες από 40 Γεύσεις' : 'Over 40 Flavors',
-      exploreFlavors: language === 'GR' ? 'Εξερευνήστε τις Γεύσεις' : 'Explore Flavors',
-
-      // Flavor Categories
-      catCrema: language === 'GR' ? 'Κρέμες' : 'Crema',
-      catChoco: language === 'GR' ? 'Σοκολάτες' : 'Chocolate',
-      catSorbet: language === 'GR' ? 'Sorbet Φρούτων' : 'Fruit Sorbet',
-      catNoSugar: language === 'GR' ? 'Χωρίς Ζάχαρη' : 'No Sugar',
 
       // Flavors limits
       upTo2: language === 'GR' ? 'έως 2 γεύσεις' : 'Up to 2 flavors',
@@ -74,48 +64,6 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
       desserts: language === 'GR' ? 'Επιδόρπια & Συνδυασμοί' : 'Desserts & Combinations',
    };
 
-   // FLAVOR DATA
-   const flavorData = {
-      crema: [
-         { name: 'Pistacchio', desc: language === 'GR' ? 'Κρέμα φυστικιού βιολογικής καλλιέργειας από το Bronte της Σικελίας.' : 'Organic Pistachio cream from Bronte, Sicily.' },
-         { name: 'Nocciolla', desc: language === 'GR' ? 'Καθαρό φουντούκι από το Πιεμόντε, Ιταλία.' : 'Pure Hazelnut originating from Piedmont, Italy.' },
-         { name: 'Tiramisu', desc: language === 'GR' ? 'Ιταλικό γλυκό με τυρί Μασκαρπόνε και λικέρ καφέ.' : 'Italian dessert with Mascarpone cheese and coffee liqueur.' },
-         { name: 'Mokka', desc: language === 'GR' ? 'Κρέμα με καφέ Espresso και Nescafe.' : 'Cream with Espresso coffee and Nescafe.' },
-         { name: 'Stracciatella', desc: language === 'GR' ? 'Κρέμα με κομμάτια σοκολάτας.' : 'Cream with chocolate pieces.' },
-         { name: 'Kaimaki', desc: language === 'GR' ? 'Κρέμα με σαλέπι και άρωμα μαστίχας.' : 'Cream with salepi and mastic aroma.' },
-         { name: 'Fior di Latte', desc: language === 'GR' ? 'ΑΝΘΟΓΑΛΑ.' : 'ANTHOGALA.' },
-         { name: 'Malaga', desc: language === 'GR' ? 'Κρέμα με Ρούμι και σταφίδες.' : 'Cream with Rum and raisins.' },
-         { name: 'Crema di Nona', desc: language === 'GR' ? 'Κρέμα με αυγά, πατισερί λεμονιού και μπισκότο κανέλας.' : 'Cream with eggs, lemon patisserie, and cinnamon cookie.' },
-         { name: 'Pavlova', desc: language === 'GR' ? 'Γλυκό μαρέγκας με σάλτσα φράουλας.' : 'Meringue sweet with Strawberry Sauce.' },
-         { name: 'Belem', desc: language === 'GR' ? 'Αλατισμένη Καραμέλα.' : 'Salted Caramel.' },
-         { name: 'Banoffee', desc: language === 'GR' ? 'Καραμέλα Toffee και Μπανάνα.' : 'Toffee Caramel and Banana.' },
-         { name: 'Vanilla', desc: language === 'GR' ? 'Κρέμα με εκχύλισμα Βανίλιας Μαδαγασκάρης.' : 'Cream with Madagascar Vanilla extract.' },
-      ],
-      chocolate: [
-         { name: 'Cioccolato / Ciocco', desc: language === 'GR' ? 'Σοκολάτα.' : 'Chocolate.' },
-         { name: 'Gianduja', desc: language === 'GR' ? 'Πραλίνα σοκολάτας με φουντούκι.' : 'Chocolate praline with hazelnut.' },
-         { name: 'Ferrero', desc: language === 'GR' ? 'Κρέμα με γεύση Ferrero.' : 'Ferrero flavor cream.' },
-         { name: 'Nutella', desc: language === 'GR' ? 'Απαλή σοκολάτα με κρέμα φουντουκιού.' : 'Smooth chocolate with hazelnut cream.' },
-         { name: 'Bounty', desc: language === 'GR' ? 'Παγωτό καρύδας με σάλτσα σοκολάτας.' : 'Coconut ice cream with chocolate sauce.' },
-         { name: 'Snickers', desc: language === 'GR' ? 'Κρέμα με φυστίκι, καραμέλα και επικάλυψη σοκολάτας.' : 'Cream with peanut, caramel and chocolate coating.' },
-         { name: 'Bitter', desc: language === 'GR' ? 'Sorbet Σοκολάτας 62% (Χωρίς Γάλα).' : '62% Chocolate Sorbet (Dairy Free).' },
-      ],
-      sorbet: [
-         { name: 'Banana', desc: language === 'GR' ? 'Sorbet φρούτου.' : 'Fruit based sorbet.' },
-         { name: 'Mango', desc: language === 'GR' ? 'Sorbet φρούτου.' : 'Fruit based sorbet.' },
-         { name: 'Fragola', desc: language === 'GR' ? 'Sorbet φράουλας.' : 'Strawberry fruit based sorbet.' },
-         { name: 'Limone', desc: language === 'GR' ? 'Sorbet λεμονιού.' : 'Lemon fruit based sorbet.' },
-         { name: 'Framboise', desc: language === 'GR' ? 'Sorbet βατόμουρου.' : 'Raspberry fruit based sorbet.' },
-         { name: 'Passion Fruit', desc: language === 'GR' ? 'Sorbet φρούτου.' : 'Fruit based sorbet.' },
-      ],
-      nosugar: [
-         { name: 'Pistacchio 0%', desc: language === 'GR' ? 'Κρέμα φυστικιού χωρίς ζάχαρη.' : 'Pistachio cream, no added sugar.' },
-         { name: 'Cioccolato 0%', desc: language === 'GR' ? 'Σοκολάτα χωρίς ζάχαρη.' : 'Chocolate, no added sugar.' },
-         { name: 'Fior di Latte 0%', desc: language === 'GR' ? 'ΑΝΘΟΓΑΛΑ χωρίς ζάχαρη.' : 'Fior di Latte, no added sugar.' },
-         { name: 'Fragola 0%', desc: language === 'GR' ? 'Φράουλα χωρίς ζάχαρη.' : 'Strawberry, no added sugar.' },
-      ],
-   };
-
    const coffees = [
       { name: 'Cappuccino', icon: Cloud, desc: language === 'GR' ? 'Espresso, αφρόγαλα και γάλα στον ατμό.' : 'Espresso coffee, steamed milk and milk foam.' },
       { name: 'Mocca', icon: Droplet, desc: language === 'GR' ? 'Κρέμα με καφέ Espresso και Nescafe.' : 'Cream with Espresso Coffee and Nescafe.' },
@@ -126,14 +74,6 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
       { name: 'Greek Coffee', icon: Flame, desc: language === 'GR' ? 'Παραδοσιακός αφιλτράριστος καφές.' : 'Traditional unfiltered coffee.' },
       { name: 'Cioccolato', icon: Heart, desc: language === 'GR' ? 'Ζεστή Σοκολάτα.' : 'Hot Chocolate.' },
    ];
-
-   const toggleFlavorCategory = (cat: FlavorCategory) => {
-      if (activeFlavorCategory === cat) {
-         setActiveFlavorCategory(null);
-      } else {
-         setActiveFlavorCategory(cat);
-      }
-   };
 
    return (
       <div className="py-12 md:py-24 bg-brand-cream relative min-h-screen" id="menu-content">
@@ -256,123 +196,8 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
 
                         <div className="p-6 md:p-12">
 
-                           {/* FLAVOR EXPLORER (Refactored to Modals) */}
-                           <div className="mb-16">
-                              <div className="text-center mb-8">
-                                 <h3 className="font-serif text-3xl text-brand-dark mb-2">{t.flavorsTitle}</h3>
-                                 <p className="text-gray-500 text-sm uppercase tracking-widest">{t.exploreFlavors}</p>
-                              </div>
-
-                              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                 {/* Crema Button */}
-                                 <button
-                                    onClick={() => setActiveFlavorCategory('crema')}
-                                    className="p-6 rounded-xl bg-white border border-brand-dark/10 shadow-sm hover:shadow-md hover:border-brand-gold transition-all duration-300 flex flex-col items-center gap-3 group"
-                                 >
-                                    <div className="w-12 h-12 rounded-full bg-brand-cream flex items-center justify-center text-brand-dark group-hover:bg-brand-dark group-hover:text-brand-gold transition-colors">
-                                       <IceCream size={24} />
-                                    </div>
-                                    <span className="font-serif font-bold text-lg text-brand-dark">{t.catCrema}</span>
-                                 </button>
-
-                                 {/* Chocolate Button */}
-                                 <button
-                                    onClick={() => setActiveFlavorCategory('chocolate')}
-                                    className="p-6 rounded-xl bg-white border border-brand-dark/10 shadow-sm hover:shadow-md hover:border-brand-gold transition-all duration-300 flex flex-col items-center gap-3 group"
-                                 >
-                                    <div className="w-12 h-12 rounded-full bg-brand-cream flex items-center justify-center text-brand-dark group-hover:bg-brand-dark group-hover:text-brand-gold transition-colors">
-                                       <Heart size={24} />
-                                    </div>
-                                    <span className="font-serif font-bold text-lg text-brand-dark">{t.catChoco}</span>
-                                 </button>
-
-                                 {/* Sorbet Button */}
-                                 <button
-                                    onClick={() => setActiveFlavorCategory('sorbet')}
-                                    className="p-6 rounded-xl bg-white border border-brand-dark/10 shadow-sm hover:shadow-md hover:border-brand-gold transition-all duration-300 flex flex-col items-center gap-3 group"
-                                 >
-                                    <div className="w-12 h-12 rounded-full bg-brand-cream flex items-center justify-center text-brand-dark group-hover:bg-brand-dark group-hover:text-brand-gold transition-colors">
-                                       <Droplet size={24} />
-                                    </div>
-                                    <span className="font-serif font-bold text-lg text-brand-dark">{t.catSorbet}</span>
-                                 </button>
-
-                                 {/* No Sugar Button */}
-                                 <button
-                                    onClick={() => setActiveFlavorCategory('nosugar')}
-                                    className="p-6 rounded-xl bg-white border border-brand-dark/10 shadow-sm hover:shadow-md hover:border-brand-gold transition-all duration-300 flex flex-col items-center gap-3 group"
-                                 >
-                                    <div className="w-12 h-12 rounded-full bg-brand-cream flex items-center justify-center text-brand-dark group-hover:bg-brand-dark group-hover:text-brand-gold transition-colors">
-                                       <Sparkles size={24} />
-                                    </div>
-                                    <span className="font-serif font-bold text-lg text-brand-dark">{t.catNoSugar}</span>
-                                 </button>
-                              </div>
-                           </div>
-
-                           {/* FLAVOR MODAL */}
-                           {activeFlavorCategory && (
-                              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={() => setActiveFlavorCategory(null)}>
-                                 <div
-                                    className="bg-white w-full max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl shadow-2xl relative animate-scale-in"
-                                    onClick={(e) => e.stopPropagation()}
-                                 >
-                                    {/* Modal Header */}
-                                    <div className="sticky top-0 bg-white border-b border-gray-100 p-6 flex justify-between items-center z-10">
-                                       <div>
-                                          <h3 className="font-serif text-2xl md:text-3xl text-brand-dark">
-                                             {activeFlavorCategory === 'crema' && t.catCrema}
-                                             {activeFlavorCategory === 'chocolate' && t.catChoco}
-                                             {activeFlavorCategory === 'sorbet' && t.catSorbet}
-                                             {activeFlavorCategory === 'nosugar' && t.catNoSugar}
-                                          </h3>
-                                          {activeFlavorCategory === 'nosugar' && (
-                                             <p className="text-xs text-brand-pistachio font-bold uppercase tracking-wider mt-1">Sugar Free</p>
-                                          )}
-                                       </div>
-                                       <button
-                                          onClick={() => setActiveFlavorCategory(null)}
-                                          aria-label="Close"
-                                          className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                                       >
-                                          <X size={24} className="text-gray-500" />
-                                       </button>
-                                    </div>
-
-                                    {/* Modal Content */}
-                                    <div className="p-6">
-                                       {activeFlavorCategory === 'nosugar' && (
-                                          <div className="mb-6 bg-brand-cream/50 p-4 rounded-lg border border-brand-gold/20 flex gap-3">
-                                             <Info className="text-brand-dark shrink-0" size={20} />
-                                             <p className="text-sm text-gray-700 italic">
-                                                «Ίδια γεύση Bombolo, χωρίς προσθήκη ζάχαρης.» <br />
-                                                <span className="text-xs not-italic text-gray-500 mt-1 block">Γλυκαίνεται με μαλτιτόλη & σορβιτόλη.</span>
-                                             </p>
-                                          </div>
-                                       )}
-
-                                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                          {flavorData[activeFlavorCategory].map((f, idx) => (
-                                             <div key={idx} className="bg-gray-50 p-4 rounded-lg border border-gray-100 hover:border-brand-gold/30 transition-colors">
-                                                <h4 className="font-bold text-brand-dark text-lg mb-1">{f.name}</h4>
-                                                <p className="text-sm text-gray-600 leading-relaxed">{f.desc}</p>
-                                             </div>
-                                          ))}
-                                       </div>
-                                    </div>
-
-                                    {/* Modal Footer */}
-                                    <div className="p-4 border-t border-gray-100 bg-gray-50 text-center">
-                                       <button
-                                          onClick={() => setActiveFlavorCategory(null)}
-                                          className="text-sm font-bold text-brand-dark uppercase tracking-widest hover:text-brand-gold transition-colors"
-                                       >
-                                          Close Menu
-                                       </button>
-                                    </div>
-                                 </div>
-                              </div>
-                           )}
+                           {/* FLAVOR EXPLORER -> components/FlavorExplorer.tsx */}
+                           <FlavorExplorer language={language} />
 
                            {/* Section A: Service Options (INFOGRAPHIC STYLE) */}
                            <div className="bg-brand-cream/50 rounded-xl p-8 border border-brand-gold/20 mb-16 shadow-inner">
@@ -638,32 +463,6 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
                </div>
             </Reveal >
          </div >
-
-         {/* NO SUGAR INFO POPUP */}
-         {
-            showNoSugarInfo && (
-               <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-fade-in">
-                  <div className="bg-white w-full max-w-md rounded-t-2xl md:rounded-2xl p-6 shadow-2xl relative animate-slide-up">
-                     <button
-                        onClick={() => setShowNoSugarInfo(false)}
-                        className="absolute top-4 right-4 text-gray-400 hover:text-brand-dark transition-colors"
-                     >
-                        <X size={24} />
-                     </button>
-                     <h4 className="font-serif text-xl font-bold text-brand-dark mb-3">No Sugar Gelato</h4>
-                     <p className="text-gray-600 text-sm leading-relaxed mb-6">
-                        Χωρίς προσθήκη ζάχαρης – γλυκαίνεται με μαλτιτόλη & σορβιτόλη (πολυόλες). Η υπερβολική κατανάλωση μπορεί να έχει ήπια υπακτική δράση.
-                     </p>
-                     <button
-                        onClick={() => setShowNoSugarInfo(false)}
-                        className="w-full py-3 bg-brand-dark text-brand-gold font-bold rounded-lg uppercase tracking-widest text-sm hover:bg-gray-800 transition-colors"
-                     >
-                        OK
-                     </button>
-                  </div>
-               </div>
-            )
-         }
 
       </div >
    );
