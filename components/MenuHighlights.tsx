@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { IceCream, Coffee, Cake, UtensilsCrossed, Star, Box, Snowflake, Flame, Cloud, Heart, Droplet, ChevronDown, Info, X, Sparkles } from 'lucide-react';
+import { IceCream, Coffee, Cake, UtensilsCrossed, Star, Box, Snowflake, Flame, Cloud, Heart, Droplet } from 'lucide-react';
 import { Language } from '../App';
 import { Reveal } from './Reveal';
 import caffeAffogato from '../src/assets/CAFFE AFFOGATO.webp';
 import waffleImage from '../src/assets/waffle.webp';
 import bitterImage from '../src/assets/bitter.webp';
-import { flavorData, SHOPS, type Flavor, type FlavorCategory, type ShopCode } from '../src/data/flavors';
+import FlavorExplorer from './FlavorExplorer';
 
 type Category = 'gelato' | 'waffles' | 'coffee' | 'sweets';
 
@@ -15,9 +15,6 @@ interface MenuHighlightsProps {
 
 const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
    const [activeCategory, setActiveCategory] = useState<Category>('gelato');
-   const [activeFlavorCategory, setActiveFlavorCategory] = useState<FlavorCategory | null>(null);
-   const [showNoSugarInfo, setShowNoSugarInfo] = useState(false);
-   const [shopFilter, setShopFilter] = useState<'ALL' | ShopCode>('ALL');
 
    // Translation Helper
    const t = {
@@ -43,22 +40,6 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
       togo: language === 'GR' ? 'Οικογενειακές Συσκευασίες' : 'Gelato To Go',
       togoDesc: language === 'GR' ? 'Για το σπίτι.' : 'Family Packs.',
       extraTopping: language === 'GR' ? '+ Διαθέσιμο Έξτρα Topping' : '+ Extra Topping Available',
-      flavorsTitle: language === 'GR' ? 'Περισσότερες από 40 Γεύσεις' : 'Over 40 Flavors',
-      exploreFlavors: language === 'GR' ? 'Εξερευνήστε τις Γεύσεις' : 'Explore Flavors',
-
-      // Flavor Categories
-      catCrema: language === 'GR' ? 'Κρέμες' : 'Crema',
-      catChoco: language === 'GR' ? 'Σοκολάτες' : 'Chocolate',
-      catSorbet: language === 'GR' ? 'Sorbet Φρούτων' : 'Fruit Sorbet',
-      catNoSugar: language === 'GR' ? 'Χωρίς Ζάχαρη' : 'No Sugar',
-
-      // Shop filter / legend
-      shopAll: language === 'GR' ? 'Όλα' : 'All',
-      shopsToday: language === 'GR' ? 'Στη βιτρίνα σήμερα' : 'In the showcase today',
-      legendM: language === 'GR' ? 'Μ = Μητροπόλεως' : 'Μ = Mitropoleos',
-      legendF: language === 'GR' ? 'Φ = Τούμπα' : 'Φ = Toumba',
-      legendNote: language === 'GR' ? 'Χωρίς σήμανση: δεν έχει επιβεβαιωθεί για σήμερα.' : 'No badge: not confirmed for today.',
-      noneForShop: language === 'GR' ? 'Καμία γεύση σε αυτή την κατηγορία για το επιλεγμένο κατάστημα.' : 'No flavors in this category for the selected shop.',
 
       // Flavors limits
       upTo2: language === 'GR' ? 'έως 2 γεύσεις' : 'Up to 2 flavors',
@@ -83,9 +64,6 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
       desserts: language === 'GR' ? 'Επιδόρπια & Συνδυασμοί' : 'Desserts & Combinations',
    };
 
-   // FLAVOR DATA -> src/data/flavors.ts (φωτογραφίες, καταστήματα, περιγραφές)
-   const matchesShop = (f: Flavor) => shopFilter === 'ALL' || f.shops.includes(shopFilter);
-
    const coffees = [
       { name: 'Cappuccino', icon: Cloud, desc: language === 'GR' ? 'Espresso, αφρόγαλα και γάλα στον ατμό.' : 'Espresso coffee, steamed milk and milk foam.' },
       { name: 'Mocca', icon: Droplet, desc: language === 'GR' ? 'Κρέμα με καφέ Espresso και Nescafe.' : 'Cream with Espresso Coffee and Nescafe.' },
@@ -96,14 +74,6 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
       { name: 'Greek Coffee', icon: Flame, desc: language === 'GR' ? 'Παραδοσιακός αφιλτράριστος καφές.' : 'Traditional unfiltered coffee.' },
       { name: 'Cioccolato', icon: Heart, desc: language === 'GR' ? 'Ζεστή Σοκολάτα.' : 'Hot Chocolate.' },
    ];
-
-   const toggleFlavorCategory = (cat: FlavorCategory) => {
-      if (activeFlavorCategory === cat) {
-         setActiveFlavorCategory(null);
-      } else {
-         setActiveFlavorCategory(cat);
-      }
-   };
 
    return (
       <div className="py-12 md:py-24 bg-brand-cream relative min-h-screen" id="menu-content">
@@ -226,189 +196,8 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
 
                         <div className="p-6 md:p-12">
 
-                           {/* FLAVOR EXPLORER (Refactored to Modals) */}
-                           <div className="mb-16">
-                              <div className="text-center mb-8">
-                                 <h3 className="font-serif text-3xl text-brand-dark mb-2">{t.flavorsTitle}</h3>
-                                 <p className="text-gray-500 text-sm uppercase tracking-widest">{t.exploreFlavors}</p>
-                              </div>
-
-                              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                 {/* Crema Button */}
-                                 <button
-                                    onClick={() => setActiveFlavorCategory('crema')}
-                                    className="p-6 rounded-xl bg-white border border-brand-dark/10 shadow-sm hover:shadow-md hover:border-brand-gold transition-all duration-300 flex flex-col items-center gap-3 group"
-                                 >
-                                    <div className="w-12 h-12 rounded-full bg-brand-cream flex items-center justify-center text-brand-dark group-hover:bg-brand-dark group-hover:text-brand-gold transition-colors">
-                                       <IceCream size={24} />
-                                    </div>
-                                    <span className="font-serif font-bold text-lg text-brand-dark">{t.catCrema}</span>
-                                 </button>
-
-                                 {/* Chocolate Button */}
-                                 <button
-                                    onClick={() => setActiveFlavorCategory('chocolate')}
-                                    className="p-6 rounded-xl bg-white border border-brand-dark/10 shadow-sm hover:shadow-md hover:border-brand-gold transition-all duration-300 flex flex-col items-center gap-3 group"
-                                 >
-                                    <div className="w-12 h-12 rounded-full bg-brand-cream flex items-center justify-center text-brand-dark group-hover:bg-brand-dark group-hover:text-brand-gold transition-colors">
-                                       <Heart size={24} />
-                                    </div>
-                                    <span className="font-serif font-bold text-lg text-brand-dark">{t.catChoco}</span>
-                                 </button>
-
-                                 {/* Sorbet Button */}
-                                 <button
-                                    onClick={() => setActiveFlavorCategory('sorbet')}
-                                    className="p-6 rounded-xl bg-white border border-brand-dark/10 shadow-sm hover:shadow-md hover:border-brand-gold transition-all duration-300 flex flex-col items-center gap-3 group"
-                                 >
-                                    <div className="w-12 h-12 rounded-full bg-brand-cream flex items-center justify-center text-brand-dark group-hover:bg-brand-dark group-hover:text-brand-gold transition-colors">
-                                       <Droplet size={24} />
-                                    </div>
-                                    <span className="font-serif font-bold text-lg text-brand-dark">{t.catSorbet}</span>
-                                 </button>
-
-                                 {/* No Sugar Button */}
-                                 <button
-                                    onClick={() => setActiveFlavorCategory('nosugar')}
-                                    className="p-6 rounded-xl bg-white border border-brand-dark/10 shadow-sm hover:shadow-md hover:border-brand-gold transition-all duration-300 flex flex-col items-center gap-3 group"
-                                 >
-                                    <div className="w-12 h-12 rounded-full bg-brand-cream flex items-center justify-center text-brand-dark group-hover:bg-brand-dark group-hover:text-brand-gold transition-colors">
-                                       <Sparkles size={24} />
-                                    </div>
-                                    <span className="font-serif font-bold text-lg text-brand-dark">{t.catNoSugar}</span>
-                                 </button>
-                              </div>
-                           </div>
-
-                           {/* FLAVOR MODAL */}
-                           {activeFlavorCategory && (
-                              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={() => setActiveFlavorCategory(null)}>
-                                 <div
-                                    className="bg-white w-full max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl shadow-2xl relative animate-scale-in"
-                                    onClick={(e) => e.stopPropagation()}
-                                 >
-                                    {/* Modal Header */}
-                                    <div className="sticky top-0 bg-white border-b border-gray-100 p-6 flex justify-between items-center z-10">
-                                       <div>
-                                          <h3 className="font-serif text-2xl md:text-3xl text-brand-dark">
-                                             {activeFlavorCategory === 'crema' && t.catCrema}
-                                             {activeFlavorCategory === 'chocolate' && t.catChoco}
-                                             {activeFlavorCategory === 'sorbet' && t.catSorbet}
-                                             {activeFlavorCategory === 'nosugar' && t.catNoSugar}
-                                          </h3>
-                                          {activeFlavorCategory === 'nosugar' && (
-                                             <p className="text-xs text-brand-pistachio font-bold uppercase tracking-wider mt-1">Sugar Free</p>
-                                          )}
-                                       </div>
-                                       <button
-                                          onClick={() => setActiveFlavorCategory(null)}
-                                          aria-label="Close"
-                                          className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                                       >
-                                          <X size={24} className="text-gray-500" />
-                                       </button>
-                                    </div>
-
-                                    {/* Modal Content */}
-                                    <div className="p-6">
-                                       {activeFlavorCategory === 'nosugar' && (
-                                          <div className="mb-6 bg-brand-cream/50 p-4 rounded-lg border border-brand-gold/20 flex gap-3">
-                                             <Info className="text-brand-dark shrink-0" size={20} />
-                                             <p className="text-sm text-gray-700 italic">
-                                                «Ίδια γεύση Bombolo, χωρίς προσθήκη ζάχαρης.» <br />
-                                                <span className="text-xs not-italic text-gray-500 mt-1 block">Γλυκαίνεται με μαλτιτόλη & σορβιτόλη.</span>
-                                             </p>
-                                          </div>
-                                       )}
-
-                                       {/* Shop filter + legend */}
-                                       <div className="mb-5">
-                                          <p className="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-2">{t.shopsToday}</p>
-                                          <div className="flex flex-wrap gap-2" role="group" aria-label={t.shopsToday}>
-                                             {([
-                                                ['ALL', t.shopAll],
-                                                ['M', `Μ ${SHOPS.M[language]}`],
-                                                ['F', `Φ ${SHOPS.F[language]}`],
-                                             ] as [('ALL' | ShopCode), string][]).map(([key, label]) => (
-                                                <button
-                                                   key={key}
-                                                   onClick={() => setShopFilter(key)}
-                                                   aria-pressed={shopFilter === key}
-                                                   className={`px-3 py-2 min-h-[40px] rounded-full text-sm font-bold border transition-colors ${shopFilter === key
-                                                      ? 'bg-brand-dark text-brand-gold border-brand-dark'
-                                                      : 'bg-white text-brand-dark border-brand-dark/20 hover:border-brand-gold'
-                                                      }`}
-                                                >
-                                                   {label}
-                                                </button>
-                                             ))}
-                                          </div>
-                                          <p className="text-xs text-gray-500 mt-2">
-                                             <span className="font-bold text-brand-dark">{t.legendM}</span> · <span className="font-bold text-brand-dark">{t.legendF}</span>
-                                             <span className="block sm:inline sm:ml-2 italic">{t.legendNote}</span>
-                                          </p>
-                                       </div>
-
-                                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                          {flavorData[activeFlavorCategory].filter(matchesShop).map((f) => (
-                                             <div key={f.id} className="bg-gray-50 p-3 rounded-lg border border-gray-100 hover:border-brand-gold/30 transition-colors flex gap-3 items-start">
-                                                {f.photo ? (
-                                                   <img
-                                                      src={f.photo}
-                                                      alt={f.name}
-                                                      width={72}
-                                                      height={72}
-                                                      loading="lazy"
-                                                      className="w-[72px] h-[72px] rounded-lg object-cover shrink-0"
-                                                   />
-                                                ) : (
-                                                   <div
-                                                      className="w-[72px] h-[72px] rounded-lg shrink-0 flex items-center justify-center bg-gradient-to-br from-brand-cream to-brand-pistachio/30 border border-brand-gold/20 text-brand-gold"
-                                                      aria-hidden="true"
-                                                   >
-                                                      <IceCream size={30} strokeWidth={1.5} />
-                                                   </div>
-                                                )}
-                                                <div className="min-w-0 flex-1">
-                                                   <div className="flex items-start justify-between gap-2 mb-1">
-                                                      <h4 className="font-bold text-brand-dark text-lg leading-tight">{f.name}</h4>
-                                                      {f.shops.length > 0 && (
-                                                         <div className="flex gap-1 shrink-0">
-                                                            {f.shops.map((sc) => (
-                                                               <span
-                                                                  key={sc}
-                                                                  title={SHOPS[sc][language]}
-                                                                  aria-label={SHOPS[sc][language]}
-                                                                  className="w-6 h-6 rounded-full bg-brand-dark text-brand-gold text-xs font-bold flex items-center justify-center"
-                                                               >
-                                                                  {SHOPS[sc].badge}
-                                                               </span>
-                                                            ))}
-                                                         </div>
-                                                      )}
-                                                   </div>
-                                                   <p className="text-sm text-gray-600 leading-relaxed">{f.desc[language]}</p>
-                                                </div>
-                                             </div>
-                                          ))}
-                                       </div>
-                                       {flavorData[activeFlavorCategory].filter(matchesShop).length === 0 && (
-                                          <p className="text-sm text-gray-500 italic text-center py-6">{t.noneForShop}</p>
-                                       )}
-                                    </div>
-
-                                    {/* Modal Footer */}
-                                    <div className="p-4 border-t border-gray-100 bg-gray-50 text-center">
-                                       <button
-                                          onClick={() => setActiveFlavorCategory(null)}
-                                          className="text-sm font-bold text-brand-dark uppercase tracking-widest hover:text-brand-gold transition-colors"
-                                       >
-                                          Close Menu
-                                       </button>
-                                    </div>
-                                 </div>
-                              </div>
-                           )}
+                           {/* FLAVOR EXPLORER -> components/FlavorExplorer.tsx */}
+                           <FlavorExplorer language={language} />
 
                            {/* Section A: Service Options (INFOGRAPHIC STYLE) */}
                            <div className="bg-brand-cream/50 rounded-xl p-8 border border-brand-gold/20 mb-16 shadow-inner">
@@ -674,32 +463,6 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
                </div>
             </Reveal >
          </div >
-
-         {/* NO SUGAR INFO POPUP */}
-         {
-            showNoSugarInfo && (
-               <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-fade-in">
-                  <div className="bg-white w-full max-w-md rounded-t-2xl md:rounded-2xl p-6 shadow-2xl relative animate-slide-up">
-                     <button
-                        onClick={() => setShowNoSugarInfo(false)}
-                        className="absolute top-4 right-4 text-gray-400 hover:text-brand-dark transition-colors"
-                     >
-                        <X size={24} />
-                     </button>
-                     <h4 className="font-serif text-xl font-bold text-brand-dark mb-3">No Sugar Gelato</h4>
-                     <p className="text-gray-600 text-sm leading-relaxed mb-6">
-                        Χωρίς προσθήκη ζάχαρης – γλυκαίνεται με μαλτιτόλη & σορβιτόλη (πολυόλες). Η υπερβολική κατανάλωση μπορεί να έχει ήπια υπακτική δράση.
-                     </p>
-                     <button
-                        onClick={() => setShowNoSugarInfo(false)}
-                        className="w-full py-3 bg-brand-dark text-brand-gold font-bold rounded-lg uppercase tracking-widest text-sm hover:bg-gray-800 transition-colors"
-                     >
-                        OK
-                     </button>
-                  </div>
-               </div>
-            )
-         }
 
       </div >
    );
