@@ -34,6 +34,9 @@ const Footer: React.FC<FooterProps> = ({ language, onOpenContact }) => {
                 >
                   Mitropoleos 88
                 </a>
+                <p className="mt-0.5 text-[10px] font-normal text-brand-brown/60">
+                  {language === 'GR' ? 'Κάθε μέρα 10:00–23:00' : 'Every day 10:00–23:00'}
+                </p>
               </li>
               <li>
                 <a
@@ -44,6 +47,9 @@ const Footer: React.FC<FooterProps> = ({ language, onOpenContact }) => {
                 >
                   Grigoriou Lampraki 150
                 </a>
+                <p className="mt-0.5 text-[10px] font-normal text-brand-brown/60">
+                  {language === 'GR' ? 'Δευ–Παρ 14:00–21:00 · Σάβ–Κυρ 13:00–22:00' : 'Mon–Fri 14:00–21:00 · Sat–Sun 13:00–22:00'}
+                </p>
               </li>
             </ul>
             <button
