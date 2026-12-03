@@ -172,7 +172,6 @@ const TINT: Record<string, [string, string, Vessel]> = {
    'yogurt-frutti-di-bosco': ['#FEFBF5', '#ECE2D3', 'coupe'],
    'cheese-cake': ['#FBF0D2', '#E6D09A', 'coupe'],
    'lotus-biscoff': ['#E2B57E', '#BC8444', 'coupe'],
-   biscotto: ['#FBF3E2', '#E6D7BB', 'coupe'],
    melomakarono: ['#EBBB74', '#C68A3C', 'coupe'],
    kourabies: ['#FFFFFF', '#ECE5D9', 'coupe'],
    'ciocco-mars': ['#9C6847', '#643B28', 'cone'],
@@ -450,24 +449,6 @@ const MOTIF: Record<string, () => Motif> = {
                <path d="M-5.6-2.6H.6V2.6H-5.6Z" fill="none" stroke="#8A5220" strokeWidth=".5" />
             </g>
             <Bits pts={[[25, 82, 30], [31, 87, -20], [23, 89, 70]]} c="#B0733A" d="M-2.6-1.6L2-2L2.8 1L-1.8 1.8Z" />
-         </>
-      ),
-   }),
-   biscotto: () => ({
-      on: <Bits pts={SCATTER.slice(0, 7)} c="#3E2A22" d="M-3-2L2.4-2.6L3.4 1L-2 2.4Z" />,
-      front: (
-         <>
-            {/* dark sandwich cookie, seen from above */}
-            <g transform={tf(R)}>
-               <circle r="8.8" fill="#43291F" stroke={INK} strokeWidth=".6" />
-               <circle r="6.4" fill="none" stroke="#7A5A48" strokeWidth=".5" strokeDasharray="1.4 1.2" />
-               <path d="M-2.6-1.6v.1M2.6-1.6v.1M0 2.4v.1M-2.8 2.2v.1M2.8 2.2v.1M0-3.4v.1" stroke="#8E6A56" strokeWidth="1.1" strokeLinecap="round" />
-            </g>
-            {/* broken half with its cream layer */}
-            <g transform={tf({ ...L, r: -20 })}>
-               <path d="M-7 1A7 7 0 0 1 7 1L4.4-.6L2 1.4L-.6-.4L-3.4 1.4Z" fill="#43291F" stroke={INK} strokeWidth=".5" strokeLinejoin="round" />
-               <path d="M-6.6 3.4L-3.4 2.4L-.6 3.6L2 2.6L4.4 3.6L6.6 3" stroke="#FFFBF2" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-            </g>
          </>
       ),
    }),

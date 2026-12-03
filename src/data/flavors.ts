@@ -49,7 +49,8 @@
  *  Πηγή τωρινών δεδομένων:
  *    Μ (Μητροπόλεως 88): φωτογραφίες της βιτρίνας (3 Δεκ 2026) + δύο εποχιακές γεύσεις
  *                        (Μελομακάρονο, Κουραμπιές) που επιβεβαίωσε ο ιδιοκτήτης.
- *    Φ (Τούμπα):         αμετάβλητη από τα προηγούμενα δεδομένα ανά κατάστημα.
+ *    Φ (Τούμπα):         τα προηγούμενα δεδομένα ανά κατάστημα + οι ίδιες δύο εποχιακές
+ *                        γεύσεις (Μελομακάρονο, Κουραμπιές).
  *  Τα ονόματα ακολουθούν την ορθογραφία στα ταμπελάκια της βιτρίνας του Μ.
  *
  *  ΠΕΡΙΓΡΑΦΕΣ ΠΟΥ ΞΑΝΑΓΡΑΦΤΗΚΑΝ (GR + EN, μόνο από το όνομα/τα υλικά που υπήρχαν ήδη):
@@ -64,8 +65,6 @@
  *                            Cheesecake cream with red-fruit sauce and biscuit crumbs.
  *    lotus-biscoff           Κρέμα καραμελωμένου μπισκότου, με τριμμένο μπισκότο Lotus Biscoff.
  *                            Caramelised-biscuit cream with crushed Lotus Biscoff biscuit.
- *    biscotto                Λευκή κρέμα με κομμάτια σκούρου μπισκότου.
- *                            White cream with dark cookie pieces.
  *    melomakarono            Γιορτινή κρέμα εμπνευσμένη από το μελομακάρονο, με μέλι και καρύδι.
  *                            Festive cream inspired by melomakarono, the Greek Christmas cookie,
  *                            with honey and walnut.
@@ -108,9 +107,9 @@ export const SHOPS: Record<ShopCode, { badge: string; GR: string; EN: string }> 
 export const flavorData: Record<FlavorCategory, Flavor[]> = {
    crema: [
       // Εποχιακές (Χριστούγεννα) — πρώτες, για να φαίνονται νωρίς στο πλέγμα.
-      { id: 'melomakarono', name: 'Μελομακάρονο', shops: ['M'], shopsConfirmed: true, photo: null, tag: 'seasonal',
+      { id: 'melomakarono', name: 'Μελομακάρονο', shops: ['M', 'F'], shopsConfirmed: true, photo: null, tag: 'seasonal',
         desc: { GR: 'Γιορτινή κρέμα εμπνευσμένη από το μελομακάρονο, με μέλι και καρύδι.', EN: 'Festive cream inspired by melomakarono, the Greek Christmas cookie, with honey and walnut.' } },
-      { id: 'kourabies', name: 'Κουραμπιές', shops: ['M'], shopsConfirmed: true, photo: null, tag: 'seasonal',
+      { id: 'kourabies', name: 'Κουραμπιές', shops: ['M', 'F'], shopsConfirmed: true, photo: null, tag: 'seasonal',
         desc: { GR: 'Γιορτινή κρέμα εμπνευσμένη από τον κουραμπιέ, με καβουρδισμένο αμύγδαλο και άχνη ζάχαρη.', EN: 'Festive cream inspired by kourabies, the Greek Christmas shortbread, with toasted almond and a dusting of icing sugar.' } },
       { id: 'pistacchio', name: 'Pistacchio Siciliano', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα φυστικιού βιολογικής καλλιέργειας από το Bronte της Σικελίας.', EN: 'Organic Pistachio cream from Bronte, Sicily.' } },
@@ -144,8 +143,6 @@ export const flavorData: Record<FlavorCategory, Flavor[]> = {
         desc: { GR: 'Κρέμα cheesecake με σάλτσα κόκκινων φρούτων και τρίμμα μπισκότου.', EN: 'Cheesecake cream with red-fruit sauce and biscuit crumbs.' } },
       { id: 'lotus-biscoff', name: 'Lotus Biscoff', shops: ['M'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα καραμελωμένου μπισκότου, με τριμμένο μπισκότο Lotus Biscoff.', EN: 'Caramelised-biscuit cream with crushed Lotus Biscoff biscuit.' } },
-      { id: 'biscotto', name: 'Biscotto', shops: ['M'], shopsConfirmed: true, photo: null,
-        desc: { GR: 'Λευκή κρέμα με κομμάτια σκούρου μπισκότου.', EN: 'White cream with dark cookie pieces.' } },
    ],
    chocolate: [
       { id: 'cioccolato', name: 'Cioccolato', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
