@@ -195,7 +195,7 @@ export const flavorData: Record<FlavorCategory, Flavor[]> = {
       { id: 'snickers', name: 'Snickers', shops: ['M'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα με φυστίκι, καραμέλα και επικάλυψη σοκολάτας.', EN: 'Cream with peanut, caramel and chocolate coating.' } },
       { id: 'bitter', name: 'Cioccolato Bitter', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
-        desc: { GR: 'Sorbet Σοκολάτας 62% (Χωρίς Γάλα).', EN: '62% Chocolate Sorbet (Dairy Free).' } },
+        desc: { GR: 'Sorbet Σοκολάτας 58% (Χωρίς Γάλα).', EN: '58% Chocolate Sorbet (Dairy Free).' } },
       { id: 'ciocco-mars', name: 'Ciocco Mars', shops: ['M'], unavailable: ['F'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα σοκολάτας εμπνευσμένη από το Mars, με σοκολάτα και καραμέλα.', EN: 'Chocolate cream inspired by Mars, with chocolate and caramel.' } },
       { id: 'kinder-bueno', name: 'Kinder Bueno', shops: ['M', 'F'], shopsConfirmed: true, photo: null,
