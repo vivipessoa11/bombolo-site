@@ -5,9 +5,9 @@ import { Reveal } from './Reveal';
 import caffeAffogato from '../src/assets/CAFFE AFFOGATO.webp';
 import waffleImage from '../src/assets/waffle.webp';
 import bitterImage from '../src/assets/bitter.webp';
+import { flavorData, SHOPS, type Flavor, type FlavorCategory, type ShopCode } from '../src/data/flavors';
 
 type Category = 'gelato' | 'waffles' | 'coffee' | 'sweets';
-type FlavorCategory = 'crema' | 'chocolate' | 'sorbet' | 'nosugar';
 
 interface MenuHighlightsProps {
    language: Language;
@@ -17,6 +17,7 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
    const [activeCategory, setActiveCategory] = useState<Category>('gelato');
    const [activeFlavorCategory, setActiveFlavorCategory] = useState<FlavorCategory | null>(null);
    const [showNoSugarInfo, setShowNoSugarInfo] = useState(false);
+   const [shopFilter, setShopFilter] = useState<'ALL' | ShopCode>('ALL');
 
    // Translation Helper
    const t = {
@@ -51,6 +52,14 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
       catSorbet: language === 'GR' ? 'Sorbet Φρούτων' : 'Fruit Sorbet',
       catNoSugar: language === 'GR' ? 'Χωρίς Ζάχαρη' : 'No Sugar',
 
+      // Shop filter / legend
+      shopAll: language === 'GR' ? 'Όλα' : 'All',
+      shopsToday: language === 'GR' ? 'Στη βιτρίνα σήμερα' : 'In the showcase today',
+      legendM: language === 'GR' ? 'Μ = Μητροπόλεως' : 'Μ = Mitropoleos',
+      legendF: language === 'GR' ? 'Φ = Τούμπα' : 'Φ = Toumba',
+      legendNote: language === 'GR' ? 'Χωρίς σήμανση: δεν έχει επιβεβαιωθεί για σήμερα.' : 'No badge: not confirmed for today.',
+      noneForShop: language === 'GR' ? 'Καμία γεύση σε αυτή την κατηγορία για το επιλεγμένο κατάστημα.' : 'No flavors in this category for the selected shop.',
+
       // Flavors limits
       upTo2: language === 'GR' ? 'έως 2 γεύσεις' : 'Up to 2 flavors',
       upTo3: language === 'GR' ? 'έως 3 γεύσεις' : 'Up to 3 flavors',
@@ -74,47 +83,8 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
       desserts: language === 'GR' ? 'Επιδόρπια & Συνδυασμοί' : 'Desserts & Combinations',
    };
 
-   // FLAVOR DATA
-   const flavorData = {
-      crema: [
-         { name: 'Pistacchio', desc: language === 'GR' ? 'Κρέμα φυστικιού βιολογικής καλλιέργειας από το Bronte της Σικελίας.' : 'Organic Pistachio cream from Bronte, Sicily.' },
-         { name: 'Nocciolla', desc: language === 'GR' ? 'Καθαρό φουντούκι από το Πιεμόντε, Ιταλία.' : 'Pure Hazelnut originating from Piedmont, Italy.' },
-         { name: 'Tiramisu', desc: language === 'GR' ? 'Ιταλικό γλυκό με τυρί Μασκαρπόνε και λικέρ καφέ.' : 'Italian dessert with Mascarpone cheese and coffee liqueur.' },
-         { name: 'Mokka', desc: language === 'GR' ? 'Κρέμα με καφέ Espresso και Nescafe.' : 'Cream with Espresso coffee and Nescafe.' },
-         { name: 'Stracciatella', desc: language === 'GR' ? 'Κρέμα με κομμάτια σοκολάτας.' : 'Cream with chocolate pieces.' },
-         { name: 'Kaimaki', desc: language === 'GR' ? 'Κρέμα με σαλέπι και άρωμα μαστίχας.' : 'Cream with salepi and mastic aroma.' },
-         { name: 'Fior di Latte', desc: language === 'GR' ? 'ΑΝΘΟΓΑΛΑ.' : 'ANTHOGALA.' },
-         { name: 'Malaga', desc: language === 'GR' ? 'Κρέμα με Ρούμι και σταφίδες.' : 'Cream with Rum and raisins.' },
-         { name: 'Crema di Nona', desc: language === 'GR' ? 'Κρέμα με αυγά, πατισερί λεμονιού και μπισκότο κανέλας.' : 'Cream with eggs, lemon patisserie, and cinnamon cookie.' },
-         { name: 'Pavlova', desc: language === 'GR' ? 'Γλυκό μαρέγκας με σάλτσα φράουλας.' : 'Meringue sweet with Strawberry Sauce.' },
-         { name: 'Belem', desc: language === 'GR' ? 'Αλατισμένη Καραμέλα.' : 'Salted Caramel.' },
-         { name: 'Banoffee', desc: language === 'GR' ? 'Καραμέλα Toffee και Μπανάνα.' : 'Toffee Caramel and Banana.' },
-         { name: 'Vanilla', desc: language === 'GR' ? 'Κρέμα με εκχύλισμα Βανίλιας Μαδαγασκάρης.' : 'Cream with Madagascar Vanilla extract.' },
-      ],
-      chocolate: [
-         { name: 'Cioccolato / Ciocco', desc: language === 'GR' ? 'Σοκολάτα.' : 'Chocolate.' },
-         { name: 'Gianduja', desc: language === 'GR' ? 'Πραλίνα σοκολάτας με φουντούκι.' : 'Chocolate praline with hazelnut.' },
-         { name: 'Ferrero', desc: language === 'GR' ? 'Κρέμα με γεύση Ferrero.' : 'Ferrero flavor cream.' },
-         { name: 'Nutella', desc: language === 'GR' ? 'Απαλή σοκολάτα με κρέμα φουντουκιού.' : 'Smooth chocolate with hazelnut cream.' },
-         { name: 'Bounty', desc: language === 'GR' ? 'Παγωτό καρύδας με σάλτσα σοκολάτας.' : 'Coconut ice cream with chocolate sauce.' },
-         { name: 'Snickers', desc: language === 'GR' ? 'Κρέμα με φυστίκι, καραμέλα και επικάλυψη σοκολάτας.' : 'Cream with peanut, caramel and chocolate coating.' },
-         { name: 'Bitter', desc: language === 'GR' ? 'Sorbet Σοκολάτας 62% (Χωρίς Γάλα).' : '62% Chocolate Sorbet (Dairy Free).' },
-      ],
-      sorbet: [
-         { name: 'Banana', desc: language === 'GR' ? 'Sorbet φρούτου.' : 'Fruit based sorbet.' },
-         { name: 'Mango', desc: language === 'GR' ? 'Sorbet φρούτου.' : 'Fruit based sorbet.' },
-         { name: 'Fragola', desc: language === 'GR' ? 'Sorbet φράουλας.' : 'Strawberry fruit based sorbet.' },
-         { name: 'Limone', desc: language === 'GR' ? 'Sorbet λεμονιού.' : 'Lemon fruit based sorbet.' },
-         { name: 'Framboise', desc: language === 'GR' ? 'Sorbet βατόμουρου.' : 'Raspberry fruit based sorbet.' },
-         { name: 'Passion Fruit', desc: language === 'GR' ? 'Sorbet φρούτου.' : 'Fruit based sorbet.' },
-      ],
-      nosugar: [
-         { name: 'Pistacchio 0%', desc: language === 'GR' ? 'Κρέμα φυστικιού χωρίς ζάχαρη.' : 'Pistachio cream, no added sugar.' },
-         { name: 'Cioccolato 0%', desc: language === 'GR' ? 'Σοκολάτα χωρίς ζάχαρη.' : 'Chocolate, no added sugar.' },
-         { name: 'Fior di Latte 0%', desc: language === 'GR' ? 'ΑΝΘΟΓΑΛΑ χωρίς ζάχαρη.' : 'Fior di Latte, no added sugar.' },
-         { name: 'Fragola 0%', desc: language === 'GR' ? 'Φράουλα χωρίς ζάχαρη.' : 'Strawberry, no added sugar.' },
-      ],
-   };
+   // FLAVOR DATA -> src/data/flavors.ts (φωτογραφίες, καταστήματα, περιγραφές)
+   const matchesShop = (f: Flavor) => shopFilter === 'ALL' || f.shops.includes(shopFilter);
 
    const coffees = [
       { name: 'Cappuccino', icon: Cloud, desc: language === 'GR' ? 'Espresso, αφρόγαλα και γάλα στον ατμό.' : 'Espresso coffee, steamed milk and milk foam.' },
@@ -351,14 +321,80 @@ const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
                                           </div>
                                        )}
 
+                                       {/* Shop filter + legend */}
+                                       <div className="mb-5">
+                                          <p className="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-2">{t.shopsToday}</p>
+                                          <div className="flex flex-wrap gap-2" role="group" aria-label={t.shopsToday}>
+                                             {([
+                                                ['ALL', t.shopAll],
+                                                ['M', `Μ ${SHOPS.M[language]}`],
+                                                ['F', `Φ ${SHOPS.F[language]}`],
+                                             ] as [('ALL' | ShopCode), string][]).map(([key, label]) => (
+                                                <button
+                                                   key={key}
+                                                   onClick={() => setShopFilter(key)}
+                                                   aria-pressed={shopFilter === key}
+                                                   className={`px-3 py-2 min-h-[40px] rounded-full text-sm font-bold border transition-colors ${shopFilter === key
+                                                      ? 'bg-brand-dark text-brand-gold border-brand-dark'
+                                                      : 'bg-white text-brand-dark border-brand-dark/20 hover:border-brand-gold'
+                                                      }`}
+                                                >
+                                                   {label}
+                                                </button>
+                                             ))}
+                                          </div>
+                                          <p className="text-xs text-gray-500 mt-2">
+                                             <span className="font-bold text-brand-dark">{t.legendM}</span> · <span className="font-bold text-brand-dark">{t.legendF}</span>
+                                             <span className="block sm:inline sm:ml-2 italic">{t.legendNote}</span>
+                                          </p>
+                                       </div>
+
                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                          {flavorData[activeFlavorCategory].map((f, idx) => (
-                                             <div key={idx} className="bg-gray-50 p-4 rounded-lg border border-gray-100 hover:border-brand-gold/30 transition-colors">
-                                                <h4 className="font-bold text-brand-dark text-lg mb-1">{f.name}</h4>
-                                                <p className="text-sm text-gray-600 leading-relaxed">{f.desc}</p>
+                                          {flavorData[activeFlavorCategory].filter(matchesShop).map((f) => (
+                                             <div key={f.id} className="bg-gray-50 p-3 rounded-lg border border-gray-100 hover:border-brand-gold/30 transition-colors flex gap-3 items-start">
+                                                {f.photo ? (
+                                                   <img
+                                                      src={f.photo}
+                                                      alt={f.name}
+                                                      width={72}
+                                                      height={72}
+                                                      loading="lazy"
+                                                      className="w-[72px] h-[72px] rounded-lg object-cover shrink-0"
+                                                   />
+                                                ) : (
+                                                   <div
+                                                      className="w-[72px] h-[72px] rounded-lg shrink-0 flex items-center justify-center bg-gradient-to-br from-brand-cream to-brand-pistachio/30 border border-brand-gold/20 text-brand-gold"
+                                                      aria-hidden="true"
+                                                   >
+                                                      <IceCream size={30} strokeWidth={1.5} />
+                                                   </div>
+                                                )}
+                                                <div className="min-w-0 flex-1">
+                                                   <div className="flex items-start justify-between gap-2 mb-1">
+                                                      <h4 className="font-bold text-brand-dark text-lg leading-tight">{f.name}</h4>
+                                                      {f.shops.length > 0 && (
+                                                         <div className="flex gap-1 shrink-0">
+                                                            {f.shops.map((sc) => (
+                                                               <span
+                                                                  key={sc}
+                                                                  title={SHOPS[sc][language]}
+                                                                  aria-label={SHOPS[sc][language]}
+                                                                  className="w-6 h-6 rounded-full bg-brand-dark text-brand-gold text-xs font-bold flex items-center justify-center"
+                                                               >
+                                                                  {SHOPS[sc].badge}
+                                                               </span>
+                                                            ))}
+                                                         </div>
+                                                      )}
+                                                   </div>
+                                                   <p className="text-sm text-gray-600 leading-relaxed">{f.desc[language]}</p>
+                                                </div>
                                              </div>
                                           ))}
                                        </div>
+                                       {flavorData[activeFlavorCategory].filter(matchesShop).length === 0 && (
+                                          <p className="text-sm text-gray-500 italic text-center py-6">{t.noneForShop}</p>
+                                       )}
                                     </div>
 
                                     {/* Modal Footer */}
