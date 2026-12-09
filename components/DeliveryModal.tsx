@@ -64,6 +64,7 @@ const DeliveryModal: React.FC<DeliveryModalProps> = ({ isOpen, onClose, language
             : 'Enjoy Bombolo at the comfort of your home.',
         chooseShop: language === 'GR' ? 'Επιλέξτε κατάστημα:' : 'Choose your shop:',
         choosePlatform: language === 'GR' ? 'Επιλέξτε πλατφόρμα:' : 'Choose your platform:',
+        city: language === 'GR' ? 'Θεσσαλονίκη' : 'Thessaloniki',
         back: language === 'GR' ? 'Αλλαγή καταστήματος' : 'Change shop',
     };
 
@@ -101,12 +102,17 @@ const DeliveryModal: React.FC<DeliveryModalProps> = ({ isOpen, onClose, language
                     <X size={20} className="text-brand-dark" />
                 </button>
 
-                <div className="overflow-y-auto overscroll-contain px-5 pt-8 pb-8 sm:px-10 sm:py-10 text-center">
+                <div className="overflow-y-auto overscroll-contain px-4 pt-8 pb-8 sm:px-10 sm:py-10 text-center">
                     <h3 className="font-serif text-3xl md:text-4xl text-brand-dark mb-2 px-8">{t.title}</h3>
                     <p className="text-brand-dark/60 mb-6 sm:mb-8">{t.subtitle}</p>
 
                     {!selected ? (
                         <>
+                            <div className="flex items-center justify-center gap-3 mb-4" aria-label={t.city}>
+                                <span className="h-px w-8 sm:w-12 bg-brand-gold/60"></span>
+                                <span className="font-serif text-sm sm:text-base uppercase tracking-[0.3em] text-brand-gold">{t.city}</span>
+                                <span className="h-px w-8 sm:w-12 bg-brand-gold/60"></span>
+                            </div>
                             <p className="text-xs font-bold uppercase tracking-widest text-brand-gold mb-4">{t.chooseShop}</p>
                             <div className="flex flex-col gap-3">
                                 {(Object.keys(SHOPS) as ShopId[]).map((id) => (
@@ -115,12 +121,12 @@ const DeliveryModal: React.FC<DeliveryModalProps> = ({ isOpen, onClose, language
                                         type="button"
                                         onClick={() => pickShop(id)}
                                         aria-label={SHOPS[id].name[language]}
-                                        className="group flex items-center gap-4 w-full min-h-[72px] p-4 bg-white border-2 border-transparent rounded-xl shadow-sm text-left hover:border-brand-berry active:scale-[0.99] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-berry"
+                                        className="group flex items-center gap-2.5 sm:gap-4 w-full min-h-[72px] p-3 sm:p-4 bg-white border-2 border-transparent rounded-xl shadow-sm text-left hover:border-brand-berry active:scale-[0.99] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-berry"
                                     >
-                                        <span className="flex-shrink-0 w-11 h-11 rounded-full bg-brand-berry/10 text-brand-berry flex items-center justify-center">
+                                        <span className="flex-shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-brand-berry/10 text-brand-berry flex items-center justify-center">
                                             <MapPin size={22} />
                                         </span>
-                                        <span className="flex-1 font-serif text-lg text-brand-dark leading-snug">
+                                        <span className="flex-1 font-serif text-[15px] sm:text-lg text-brand-dark leading-snug tracking-tight sm:tracking-normal">
                                             {SHOPS[id].name[language]}
                                         </span>
                                         <ChevronRight size={20} className="text-brand-gold group-hover:translate-x-1 transition-transform" />
@@ -130,6 +136,11 @@ const DeliveryModal: React.FC<DeliveryModalProps> = ({ isOpen, onClose, language
                         </>
                     ) : (
                         <>
+                            <div className="flex items-center justify-center gap-3 mb-3" aria-label={t.city}>
+                                <span className="h-px w-8 sm:w-12 bg-brand-gold/60"></span>
+                                <span className="font-serif text-sm sm:text-base uppercase tracking-[0.3em] text-brand-gold">{t.city}</span>
+                                <span className="h-px w-8 sm:w-12 bg-brand-gold/60"></span>
+                            </div>
                             <div className="flex items-center justify-center gap-2 mb-5 text-brand-berry">
                                 <MapPin size={18} className="flex-shrink-0" />
                                 <span className="font-serif text-lg leading-snug">{selected.name[language]}</span>
