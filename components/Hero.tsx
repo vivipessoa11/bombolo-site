@@ -1,143 +1,125 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { ArrowDown } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { Language } from '../App';
-import pistachioHero from '../src/assets/pistachio.webp';
-import chocolateHero from '../src/assets/chocolate.webp';
-import fragolaHero from '../src/assets/fragola.webp';
-import waffleHero from '../src/assets/waffle.webp';
-import cafeHero from '../src/assets/CAFFE AFFOGATO.webp';
-import coneGelato from '../src/assets/conegelato.webp';
-import coneGelato2 from '../src/assets/conegelato2.webp';
+import Signora from './Signora';
+import { flavorColor } from '../src/data/flavorColors';
+import pistachio from '../src/assets/pistachio.webp';
+import pistachioSm from '../src/assets/pistachio-sm.webp';
+import chocolate from '../src/assets/chocolate.webp';
+import chocolateSm from '../src/assets/chocolate-sm.webp';
+import fragola from '../src/assets/fragola.webp';
+import fragolaSm from '../src/assets/fragola-sm.webp';
+import bitter from '../src/assets/bitter.webp';
+import bitterSm from '../src/assets/bitter-sm.webp';
 
-interface HeroProps {
-  language: Language;
-}
+const STAGE_MS = 6500;
 
-const Hero: React.FC<HeroProps> = ({ language }) => {
-  // Mixed order as requested: not sequential
-  const images = [
-    { src: pistachioHero, alt: 'Artisanal pistachio gelato from Bombolo Gelato Thessaloniki' },
-    { src: coneGelato, alt: 'Gelato cone with fresh scoops at Bombolo Gelato' },
-    { src: chocolateHero, alt: 'Rich Italian chocolate gelato handcrafted daily' },
-    { src: waffleHero, alt: 'Authentic Belgian waffle with gelato toppings' },
-    { src: coneGelato2, alt: 'Premium gelato scoops served in a crispy cone' },
-    { src: fragolaHero, alt: 'Fresh strawberry fragola gelato made with real fruit' },
-    { src: cafeHero, alt: 'Caffè affogato with espresso and vanilla gelato' },
-  ];
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+const STAGE = [
+   { name: 'Pistacchio', src: pistachio, sm: pistachioSm, w: [1100, 1920], pos: '47% 60%', color: flavorColor('pistacchio', 'crema'), alt: { GR: 'Κυπελλάκι Bombolo με gelato φυστίκι', EN: 'Bombolo cup with pistachio gelato' } },
+   { name: 'Fragola', src: fragola, sm: fragolaSm, w: [800, 1280], pos: '50% 45%', color: flavorColor('fragola', 'sorbet'), alt: { GR: 'Sorbet φράουλας στη λεκάνη', EN: 'Strawberry sorbet in the pan' } },
+   { name: 'Cioccolato', src: chocolate, sm: chocolateSm, w: [800, 1280], pos: '50% 60%', color: flavorColor('cioccolato', 'chocolate'), alt: { GR: 'Gelato σοκολάτα στη λεκάνη', EN: 'Chocolate gelato in the pan' } },
+   { name: 'Bitter', src: bitter, sm: bitterSm, w: [800, 1550], pos: '50% 45%', color: flavorColor('bitter', 'chocolate'), alt: { GR: 'Sorbet μαύρης σοκολάτας με κουτάλα', EN: 'Dark chocolate sorbet with a scoop' } },
+];
 
-  const nextImage = useCallback(() => {
-    setCurrentImageIndex((prev) => (prev + 1) % images.length);
-  }, [images.length]);
+const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 
-  const prevImage = useCallback(() => {
-    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
-  }, [images.length]);
+const Hero: React.FC<{ language: Language; onOpenDelivery: () => void }> = ({ language, onOpenDelivery }) => {
+   const gr = language === 'GR';
+   const [{ on, prev }, setStage] = useState({ on: 0, prev: -1 });
+   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+   const [hover, setHover] = useState(false);
+   const show = (i: number) => setStage((s) => (s.on === i ? s : { on: i, prev: s.on }));
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      nextImage();
-    }, 4000); // Slightly slower for better UX with manual controls available
+   // First photo immediately; the others once the page has settled.
+   const [loadAll, setLoadAll] = useState(false);
+   useEffect(() => {
+      const id = setTimeout(() => setLoadAll(true), 1500);
+      return () => clearTimeout(id);
+   }, []);
 
-    return () => clearInterval(interval);
-  }, [nextImage]);
+   return (
+      <div className="bg-brand-cream text-brand-red grid lg:grid-cols-[minmax(0,1.28fr)_minmax(0,1fr)] min-h-[100svh] pt-[calc(var(--banner-h,0px)+var(--nav-h))]">
 
-  // Swipe Detection
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+         {/* Headline + signora */}
+         <div className="relative flex flex-col justify-end sm:min-h-[30rem] lg:min-h-0 overflow-hidden px-[var(--gutter)] pt-20 lg:pt-6 pb-8 lg:pb-14">
+            <Signora
+               color={STAGE[on].color}
+               drop
+               className="rise absolute right-[3%] top-4 h-[min(13.5rem,56vw)] sm:h-[22rem] lg:right-[1.5%] lg:top-[4%] lg:h-[min(52%,40rem)] xl:h-[min(66%,40rem)] w-auto"
+            />
+            <h1 className="relative font-serif font-normal tracking-[-0.035em] leading-[0.88] text-[clamp(3rem,15vw,6.5rem)] lg:text-[clamp(3.75rem,min(7.4vw,16vh),9rem)]">
+               <span className="sr-only">Bombolo Gelato. </span>
+               <span lang="it">
+                  <span className="rise block">Un</span>
+                  <span className="rise block" style={delay(90)}>mondo</span>
+                  <span className="rise block italic" style={delay(180)}>cremoso</span>
+               </span>
+            </h1>
+            <div className="rise relative mt-6 lg:mt-9 flex flex-col xl:flex-row xl:items-end gap-x-12 gap-y-6" style={delay(320)}>
+               <p className="max-w-[24rem] text-lg leading-snug text-brand-text">
+                  {gr
+                     ? 'Χειροποίητο ιταλικό gelato στη Θεσσαλονίκη. Το φτιάχνουμε κάθε μέρα, στο εργαστήριό μας.'
+                     : 'Handmade Italian gelato in Thessaloniki. We make it every day, in our own lab.'}
+               </p>
+               <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+                  <a href="#menu" className="btn bg-brand-red text-brand-cream hover:bg-brand-dark">{gr ? 'Δείτε τις γεύσεις' : 'See the flavours'}</a>
+                  <button type="button" onClick={onOpenDelivery} className="link-line font-medium">{gr ? 'Παραγγελία σπίτι' : 'Order delivery'}</button>
+               </div>
+            </div>
+         </div>
 
-  const minSwipeDistance = 50;
+         {/* Photo stage */}
+         <div
+            className="relative min-h-[26rem] lg:min-h-0 bg-brand-dark overflow-hidden"
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }}
+            onPointerLeave={() => setHover(false)}
+         >
+            {STAGE.map((s, i) => (
+               <div key={s.name} className="stage-photo absolute inset-0" data-on={i === on} data-prev={i === prev} aria-hidden={i !== on}>
+                  {(i === 0 || loadAll || i === on) && (
+                     <img
+                        src={s.src}
+                        srcSet={`${s.sm} ${s.w[0]}w, ${s.src} ${s.w[1]}w`}
+                        sizes="(min-width: 1024px) 45vw, 100vw"
+                        alt={s.alt[language]}
+                        className="w-full h-full object-cover"
+                        style={{ objectPosition: s.pos }}
+                     />
+                  )}
+               </div>
+            ))}
+            <div className="absolute inset-x-0 bottom-0 h-1/2 z-[2] bg-gradient-to-t from-black/75 to-transparent pointer-events-none" />
 
-  const onTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-
-  const onTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > minSwipeDistance;
-    const isRightSwipe = distance < -minSwipeDistance;
-
-    if (isLeftSwipe) {
-      nextImage();
-    } else if (isRightSwipe) {
-      prevImage();
-    }
-  };
-
-  return (
-    <div
-      className="relative h-[100dvh] w-full flex items-center justify-center overflow-hidden bg-brand-dark group"
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
-    >
-
-      {/* Background Image Slideshow */}
-      {images.map((img, index) => (
-        <div
-          key={index}
-          className={`absolute inset-0 z-0 transition-opacity duration-700 ease-in-out ${index === currentImageIndex ? 'opacity-100' : 'opacity-0'
-            }`}
-        >
-          <img
-            src={img.src}
-            alt={img.alt}
-            className="w-full h-full object-cover object-center hero-zoom"
-            loading={index === 0 ? "eager" : "lazy"}
-            {...({ fetchPriority: index === 0 ? "high" : "auto" } as React.ImgHTMLAttributes<HTMLImageElement>)}
-          />
-          {/* Lighter Overlay */}
-          <div className="absolute inset-0 bg-black/30" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/60" />
-        </div>
-      ))}
-
-      {/* Content */}
-      <div className="relative z-20 text-center px-6 max-w-5xl mx-auto flex flex-col items-center justify-center h-full mt-0">
-
-        {/* Elite Brand Name - Gold Gradient & Glow with Shimmer - NOW H1 for SEO */}
-        <div className="relative mb-6 group cursor-default">
-          <h1 className="font-serif text-4xl md:text-7xl text-transparent bg-clip-text bg-gradient-to-r from-[#bf953f] via-[#fcf6ba] via-[#edc967] to-[#bf953f] bg-[length:200%_auto] animate-shimmer italic border-b-2 border-brand-gold/0 group-hover:border-brand-gold/50 transition-all duration-700 pb-2 drop-shadow-2xl tracking-wide flex flex-col items-center gap-2">
-            Bombolo Gelato
-            <span className="text-sm md:text-lg text-brand-gold/80 font-sans tracking-widest uppercase mt-2 not-italic">
-              {language === 'GR' ? 'Αυθεντικο Ιταλικο Παγωτο στη Θεσσαλονικη' : 'Authentic Italian Gelato in Thessaloniki'}
-            </span>
-          </h1>
-          <div className="absolute -inset-1 bg-brand-gold/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-1000"></div>
-        </div>
-
-        <h2 className="font-serif text-4xl md:text-7xl lg:text-8xl text-brand-cream font-medium leading-tight mb-2 drop-shadow-2xl animate-slide-up">
-          {language === 'GR' ? 'Βελούδινη Υφή. Κρεμώδες.' : 'Velvety Texture. Creamy.'}
-        </h2>
-        <h3 className="font-serif text-3xl md:text-6xl lg:text-7xl text-white font-medium leading-tight mb-8 drop-shadow-2xl italic animate-slide-up delay-200">
-          {language === 'GR' ? 'Αυθεντικό.' : 'Authentic.'}
-        </h3>
-
-        {/* Minimal CTA */}
-        <div className="animate-fade-in delay-500">
-          <a
-            href="#menu"
-            className="group relative px-8 py-3 bg-brand-red text-white font-sans text-xs md:text-sm tracking-[0.25em] uppercase transition-all duration-300 hover:bg-brand-red/90 hover:scale-105 shadow-lg"
-          >
-            <span className="relative z-10">{language === 'GR' ? 'Ανακαλυψτε' : 'Discover'}</span>
-          </a>
-        </div>
+            <div className="absolute inset-x-0 bottom-0 z-[3] px-5 lg:px-8 pb-5 lg:pb-8 text-brand-cream flex items-end gap-4">
+               <div role="group" aria-label={gr ? 'Διαλέξτε γεύση' : 'Choose a flavour'} className="grid grid-cols-4 gap-3 lg:gap-5 flex-1">
+                  {STAGE.map((s, i) => (
+                     <button key={s.name} type="button" aria-pressed={i === on} onClick={() => show(i)} className="text-left pt-3 group">
+                        <span className="block h-px bg-brand-cream/35 relative">
+                           <span
+                              className="stage-bar absolute inset-x-0 -top-px h-[3px] bg-brand-cream"
+                              data-run={i === on && !paused}
+                              data-full={i === on && paused}
+                              data-hold={hover}
+                              style={{ '--stage-ms': `${STAGE_MS}ms` } as React.CSSProperties}
+                              onAnimationEnd={() => { if (!paused) show((i + 1) % STAGE.length); }}
+                           />
+                        </span>
+                        <span lang="it" className={`block pt-3 font-serif text-[0.95rem] sm:text-xl lg:text-base xl:text-xl leading-tight transition-opacity ${i === on ? '' : 'opacity-75 group-hover:opacity-100'}`}>{s.name}</span>
+                     </button>
+                  ))}
+               </div>
+               <button
+                  type="button"
+                  onClick={() => setPaused((p) => !p)}
+                  aria-label={paused ? (gr ? 'Αναπαραγωγή' : 'Play') : (gr ? 'Παύση' : 'Pause')}
+                  className="w-11 h-11 -mr-2 -mb-2 flex items-center justify-center opacity-80 hover:opacity-100"
+               >
+                  {paused ? <Play size={18} /> : <Pause size={18} />}
+               </button>
+            </div>
+         </div>
       </div>
-
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 animate-bounce cursor-pointer opacity-60 hover:opacity-100 transition-opacity">
-        <a href="#difference" className="text-brand-cream hover:text-[#D4C4A8] transition-colors duration-300" aria-label="Scroll Down">
-          <ArrowDown size={28} strokeWidth={1} />
-        </a>
-      </div>
-    </div>
-  );
+   );
 };
 
 export default Hero;

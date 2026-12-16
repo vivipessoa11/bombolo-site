@@ -1,183 +1,96 @@
-import React from 'react';
-import { MapPin, Clock, Phone, Navigation } from 'lucide-react';
-import { Reveal } from './Reveal';
+import React, { useEffect, useState } from 'react';
+import ReactGA from 'react-ga4';
 import { Language } from '../App';
+import shopFront from '../src/assets/shop-mitropoleos.webp';
 
-interface LocationsProps {
-  language: Language;
-}
+/** Opening hours in minutes after midnight, Monday first. */
+const everyDay = (from: number, to: number) => Array<[number, number]>(7).fill([from * 60, to * 60]);
+const SHOPS = [
+   {
+      id: 'M', name: { GR: 'Μητροπόλεως 88', EN: 'Mitropoleos 88' }, area: { GR: 'Κέντρο, 546 22', EN: 'City centre, 546 22' },
+      query: 'Bombolo+Gelato+Mitropoleos+88+Thessaloniki',
+      hours: everyDay(10, 23),
+      lines: { GR: ['Κάθε μέρα 10:00–23:00'], EN: ['Every day 10:00–23:00'] },
+   },
+   {
+      id: 'F', name: { GR: 'Γρ. Λαμπράκη 150', EN: 'Gr. Lampraki 150' }, area: { GR: 'Άνω Τούμπα, 543 51', EN: 'Ano Toumba, 543 51' },
+      query: 'Bombolo+Gelato+Grigoriou+Lampraki+150+Thessaloniki',
+      hours: [...everyDay(14, 21).slice(0, 5), ...everyDay(13, 22).slice(0, 2)],
+      lines: { GR: ['Δευ–Παρ 14:00–21:00', 'Σάβ–Κυρ 13:00–22:00'], EN: ['Mon–Fri 14:00–21:00', 'Sat–Sun 13:00–22:00'] },
+   },
+];
 
-const Locations: React.FC<LocationsProps> = ({ language }) => {
-  const t = {
-    visit: language === 'GR' ? 'Επισκεφθείτε μας' : 'Visit Us',
-    locations: language === 'GR' ? 'Τα Καταστήματα' : 'Our Locations',
-    center: language === 'GR' ? 'Κέντρο' : 'City Center',
-    address: language === 'GR' ? 'Διεύθυνση' : 'Address',
-    hours: language === 'GR' ? 'Ώρες Λειτουργίας' : 'Opening Hours',
-    contact: language === 'GR' ? 'Επικοινωνία' : 'Contact',
-    hoursMitropoleos: language === 'GR' ? 'Κάθε μέρα 10:00–23:00' : 'Every day 10:00–23:00',
-    hoursToumpaWeekdays: language === 'GR' ? 'Δευ–Παρ 14:00–21:00' : 'Mon–Fri 14:00–21:00',
-    hoursToumpaWeekend: language === 'GR' ? 'Σάβ–Κυρ 13:00–22:00' : 'Sat–Sun 13:00–22:00',
-  };
+/** Weekday (0 = Monday) and minute of the day in Thessaloniki, wherever the visitor is. */
+const athensNow = () => {
+   const p = Object.fromEntries(
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+         .formatToParts(new Date()).map((x) => [x.type, x.value]),
+   );
+   return { day: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday), min: Number(p.hour) * 60 + Number(p.minute) };
+};
+const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
-  return (
-    <div className="py-24 bg-brand-dark text-white">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-16">
-          <Reveal width="100%">
-            <span className="text-brand-gold font-bold tracking-widest uppercase text-sm mb-3 text-center block">{t.visit}</span>
-          </Reveal>
-          <Reveal width="100%" delay={200}>
-            <h2 className="font-serif text-4xl md:text-5xl text-white text-center">{t.locations}</h2>
-          </Reveal>
-        </div>
+const Locations: React.FC<{ language: Language }> = ({ language }) => {
+   const gr = language === 'GR';
+   const [now, setNow] = useState(athensNow);
+   const [map, setMap] = useState<string | null>(null);
+   useEffect(() => {
+      const id = setInterval(() => setNow(athensNow()), 30000);
+      return () => clearInterval(id);
+   }, []);
 
-        <div className="flex lg:grid lg:grid-cols-2 gap-6 lg:gap-12 overflow-x-auto snap-x snap-mandatory pb-8 lg:pb-0 scrollbar-hide">
-          {/* Location 1: Mitropoleos */}
-          <Reveal width="100%" className="min-w-[85vw] lg:min-w-0 snap-center">
-            <div className="flex flex-col bg-white/5 rounded-lg border border-white/10 hover:border-brand-gold/50 transition-colors overflow-hidden h-full">
-              <div className="w-full h-64 relative bg-gray-800">
-                <iframe
-                  width="100%"
-                  height="100%"
-                  frameBorder="0"
-                  scrolling="no"
-                  marginHeight={0}
-                  marginWidth={0}
-                  src="https://maps.google.com/maps?q=Bombolo+Gelato+Mitropoleos+88+Thessaloniki&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                  title="Bombolo Mitropoleos Map"
-                  className="grayscale hover:grayscale-0 transition-all duration-500"
-                ></iframe>
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 pointer-events-none">
-                  <span className="bg-brand-dark px-3 py-1 text-xs uppercase tracking-widest font-bold text-brand-gold">{t.center}</span>
-                </div>
-              </div>
+   const status = (hours: [number, number][]) => {
+      const [from, to] = hours[now.day];
+      if (now.min >= from && now.min < to) return { open: true, text: gr ? `Ανοιχτά τώρα, έως τις ${clock(to)}` : `Open now, until ${clock(to)}` };
+      if (now.min < from) return { open: false, text: gr ? `Ανοίγει σήμερα στις ${clock(from)}` : `Opens today at ${clock(from)}` };
+      return { open: false, text: gr ? `Ανοίγει αύριο στις ${clock(hours[(now.day + 1) % 7][0])}` : `Opens tomorrow at ${clock(hours[(now.day + 1) % 7][0])}` };
+   };
 
-              <div className="p-8 space-y-6">
-                <div className="flex justify-between items-start">
-                  <h4 className="font-serif text-3xl text-brand-gold">Mitropoleos</h4>
-                  <a
-                    href="https://maps.google.com/?q=Bombolo+Gelato+Mitropoleos+88+Thessaloniki"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 bg-brand-gold text-brand-dark rounded-full hover:bg-white transition-colors"
-                    title="Get Directions"
-                  >
-                    <Navigation size={20} />
-                  </a>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4 text-gray-300 group">
-                    <div className="p-2 bg-white/5 rounded-full group-hover:text-brand-gold transition-colors">
-                      <MapPin className="w-5 h-5 shrink-0" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-white uppercase tracking-wide text-sm mb-1">{t.address}</p>
-                      <p className="font-serif text-lg leading-relaxed">Mitropoleos 88<br />Thessaloniki 546 22</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 text-gray-300 group">
-                    <div className="p-2 bg-white/5 rounded-full group-hover:text-brand-gold transition-colors">
-                      <Clock className="w-5 h-5 shrink-0" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-white uppercase tracking-wide text-sm mb-1">{t.hours}</p>
-                      <div className="font-serif text-lg">
-                        <p>{t.hoursMitropoleos}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 text-gray-300 group">
-                    <div className="p-2 bg-white/5 rounded-full group-hover:text-brand-gold transition-colors">
-                      <Phone className="w-5 h-5 shrink-0" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-white uppercase tracking-wide text-sm mb-1">{t.contact}</p>
-                      <p className="font-serif text-lg">+30 231 022 9398</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+   return (
+      <div className="bg-brand-dark text-brand-cream lg:grid lg:grid-cols-[1fr_1.2fr]">
+         {/* The lady of the logo, painted on the corner of Mitropoleos street */}
+         <div className="relative h-[125vw] max-h-[85svh] lg:h-auto lg:max-h-none overflow-hidden">
+            <img src={shopFront} alt={gr ? 'Το κατάστημα Bombolo στη Μητροπόλεως, με τη φιγούρα του λογότυπου ζωγραφισμένη στον τοίχο' : 'The Bombolo shop on Mitropoleos street, with the lady of the logo painted on the wall'} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[60%_35%]" />
+         </div>
+         <div className="px-[var(--gutter)] lg:pl-16 xl:pl-24 py-16 lg:py-28">
+            <h2 className="display lg:text-[clamp(2.75rem,4.2vw,5rem)]">{gr ? 'Δύο καταστήματα στη Θεσσαλονίκη' : 'Two shops in Thessaloniki'}</h2>
+            <div className="mt-12 lg:mt-16 grid gap-y-14">
+               {SHOPS.map((s) => {
+                  const st = status(s.hours);
+                  return (
+                     <article key={s.id} className="border-t border-brand-cream/30 pt-7">
+                        <p className="flex items-center gap-2.5">
+                           <span className={`w-2.5 h-2.5 rounded-full ${st.open ? 'bg-brand-pistachio' : 'border border-brand-cream/70'}`} aria-hidden="true" />
+                           {st.text}
+                        </p>
+                        <h3 className="mt-4 font-serif text-4xl lg:text-5xl leading-tight tracking-[-0.01em]">{s.name[language]}</h3>
+                        <p className="mt-1 text-lg text-brand-cream/85">{s.area[language]}</p>
+                        <div className="mt-6 text-lg">{s.lines[language].map((l) => <p key={l}>{l}</p>)}</div>
+                        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                           <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${s.query}`} target="_blank" rel="noopener noreferrer"
+                              onClick={() => ReactGA.event({ category: 'Conversion', action: 'Directions', label: s.id })}
+                              className="btn bg-brand-cream text-brand-dark hover:bg-white"
+                           >{gr ? 'Οδηγίες' : 'Directions'}</a>
+                           <a href="tel:+302310229398" onClick={() => ReactGA.event({ category: 'Conversion', action: 'Call', label: s.id })} className="link-line">+30 231 022 9398</a>
+                           <button type="button" aria-expanded={map === s.id} onClick={() => setMap(map === s.id ? null : s.id)} className="link-line">
+                              {map === s.id ? (gr ? 'Κλείσιμο χάρτη' : 'Hide map') : (gr ? 'Χάρτης' : 'Show map')}
+                           </button>
+                        </div>
+                        {map === s.id && (
+                           <iframe
+                              src={`https://maps.google.com/maps?q=${s.query}&z=15&output=embed`}
+                              title={`${gr ? 'Χάρτης' : 'Map'}: ${s.name[language]}`}
+                              className="mt-8 w-full h-80 border-0"
+                           />
+                        )}
+                     </article>
+                  );
+               })}
             </div>
-          </Reveal>
-
-          {/* Location 2: Toumpa */}
-          <Reveal width="100%" delay={200} className="min-w-[85vw] lg:min-w-0 snap-center">
-            <div className="flex flex-col bg-white/5 rounded-lg border border-white/10 hover:border-brand-gold/50 transition-colors overflow-hidden h-full">
-              <div className="w-full h-64 relative bg-gray-800">
-                <iframe
-                  width="100%"
-                  height="100%"
-                  frameBorder="0"
-                  scrolling="no"
-                  marginHeight={0}
-                  marginWidth={0}
-                  src="https://maps.google.com/maps?q=Bombolo+Gelato+Grigoriou+Lampraki+150+Thessaloniki&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                  title="Bombolo Toumpa Map"
-                  className="grayscale hover:grayscale-0 transition-all duration-500"
-                ></iframe>
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 pointer-events-none">
-                  <span className="bg-brand-dark px-3 py-1 text-xs uppercase tracking-widest font-bold text-brand-gold">Toumpa</span>
-                </div>
-              </div>
-
-              <div className="p-8 space-y-6">
-                <div className="flex justify-between items-start">
-                  <h4 className="font-serif text-3xl text-brand-gold">Grigoriou Lampraki</h4>
-                  <a
-                    href="https://maps.google.com/?q=Bombolo+Gelato+Grigoriou+Lampraki+150+Thessaloniki"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 bg-brand-gold text-brand-dark rounded-full hover:bg-white transition-colors"
-                    title="Get Directions"
-                  >
-                    <Navigation size={20} />
-                  </a>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4 text-gray-300 group">
-                    <div className="p-2 bg-white/5 rounded-full group-hover:text-brand-gold transition-colors">
-                      <MapPin className="w-5 h-5 shrink-0" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-white uppercase tracking-wide text-sm mb-1">{t.address}</p>
-                      <p className="font-serif text-lg leading-relaxed">Grigoriou Lampraki 150<br />Thessaloniki 543 51</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 text-gray-300 group">
-                    <div className="p-2 bg-white/5 rounded-full group-hover:text-brand-gold transition-colors">
-                      <Clock className="w-5 h-5 shrink-0" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-white uppercase tracking-wide text-sm mb-1">{t.hours}</p>
-                      <div className="font-serif text-lg">
-                        <p>{t.hoursToumpaWeekdays} · {t.hoursToumpaWeekend}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 text-gray-300 group">
-                    <div className="p-2 bg-white/5 rounded-full group-hover:text-brand-gold transition-colors">
-                      <Phone className="w-5 h-5 shrink-0" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-white uppercase tracking-wide text-sm mb-1">{t.contact}</p>
-                      <p className="font-serif text-lg">+30 231 022 9398</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
+         </div>
       </div>
-    </div>
-  );
+   );
 };
 
 export default Locations;

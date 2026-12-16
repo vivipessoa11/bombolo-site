@@ -37,7 +37,7 @@
  *                             θα εμφανιστεί κανένα badge (δεν μαντεύουμε).
  *
  *    photo            Διαδρομή φωτογραφίας ή null. ΣΗΜ.: ο εξερευνητής γεύσεων δείχνει πλέον
- *                     εικονογραφήσεις (components/FlavorArt.tsx, με βάση το id) και ΔΕΝ
+ *                     τη σινιόρα του λογότυπου με το χρώμα της γεύσης (src/data/flavorColors.ts) και ΔΕΝ
  *                     χρησιμοποιεί το πεδίο photo· μένει στον τύπο για μελλοντική χρήση.
  *                       photo: '/flavors/pistacchio.webp' -> εμφανίζεται η φωτογραφία
  *                       photo: null                         -> εμφανίζεται ουδέτερο εικονίδιο
@@ -125,10 +125,10 @@ export interface Flavor {
    unavailable?: ShopCode[];
    shopsConfirmed: boolean;
    photo: string | null;
-   /** Προαιρετικό: id εικονογράφησης (components/FlavorArt.tsx) αν διαφέρει από το id της γεύσης. */
-   art?: string;
    /** Προαιρετικό: 'seasonal' = εποχιακή (χριστουγεννιάτικη) γεύση — ένδειξη «Χριστουγεννιάτικο» στην κάρτα. */
    tag?: 'seasonal';
+   /** Προαιρετικό: θερμίδες ανά 100 g (κατά προσέγγιση). Εμφανίζεται μόνο αν συμπληρωθεί. */
+   kcal?: number;
    desc: { GR: string; EN: string };
 }
 

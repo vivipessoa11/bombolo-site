@@ -1,59 +1,34 @@
 import React, { useState, useEffect } from 'react';
-import { Cookie } from 'lucide-react';
 import { Language } from '../App';
+import { readConsent, saveConsent } from '../src/analytics';
 
-interface CookieConsentProps {
-    language: Language;
-}
+const COPY = {
+   GR: { text: 'Θέλουμε να μετράμε τις επισκέψεις με cookies του Google Analytics. Συμφωνείτε;', yes: 'Ναι', no: 'Όχι', label: 'Cookies' },
+   EN: { text: 'We would like to count visits with Google Analytics cookies. Is that all right?', yes: 'Yes', no: 'No', label: 'Cookies' },
+};
 
-const CookieConsent: React.FC<CookieConsentProps> = ({ language }) => {
-    const [isVisible, setIsVisible] = useState(false);
+const CookieConsent: React.FC<{ language: Language }> = ({ language }) => {
+   const [open, setOpen] = useState(false);
+   const t = COPY[language];
 
-    useEffect(() => {
-        const consent = localStorage.getItem('cookieConsent');
-        if (!consent) {
-            // Show after a small delay for better UX
-            const timer = setTimeout(() => setIsVisible(true), 2000);
-            return () => clearTimeout(timer);
-        }
-    }, []);
+   useEffect(() => {
+      if (readConsent()) return;
+      const timer = setTimeout(() => setOpen(true), 2000);
+      return () => clearTimeout(timer);
+   }, []);
 
-    const handleAccept = () => {
-        localStorage.setItem('cookieConsent', 'true');
-        setIsVisible(false);
-    };
+   if (!open) return null;
+   const choose = (yes: boolean) => { saveConsent(yes); setOpen(false); };
 
-    if (!isVisible) return null;
-
-    const t = {
-        text: language === 'GR'
-            ? 'Χρησιμοποιούμε cookies για να βελτιώσουμε την εμπειρία σας.'
-            : 'We use cookies to enhance your experience.',
-        accept: language === 'GR' ? 'Αποδοχή' : 'Accept',
-    };
-
-    return (
-        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-sm z-[70] animate-slide-up">
-            <div className="bg-white/95 backdrop-blur-md p-6 rounded-lg shadow-2xl border-l-4 border-brand-gold flex flex-col gap-4">
-                <div className="flex items-start gap-3">
-                    <div className="p-2 bg-brand-cream rounded-full text-brand-dark shrink-0">
-                        <Cookie size={20} />
-                    </div>
-                    <p className="text-brand-dark text-sm leading-relaxed font-medium">
-                        {t.text}
-                    </p>
-                </div>
-                <div className="flex justify-end">
-                    <button
-                        onClick={handleAccept}
-                        className="px-6 py-2 bg-brand-dark text-brand-gold text-xs font-bold uppercase tracking-widest rounded hover:bg-brand-gold hover:text-brand-dark transition-colors shadow-lg"
-                    >
-                        {t.accept}
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
+   return (
+      <div role="region" aria-label={t.label} className="rise fixed z-[55] inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:inset-x-auto lg:right-6 lg:bottom-6 lg:max-w-md bg-brand-cream text-brand-text border border-brand-red/25 p-5 lg:p-6">
+         <p className="leading-snug">{t.text}</p>
+         <div className="mt-4 flex gap-3">
+            <button type="button" onClick={() => choose(true)} className="btn flex-1 border border-brand-red text-brand-red hover:bg-brand-red hover:text-brand-cream">{t.yes}</button>
+            <button type="button" onClick={() => choose(false)} className="btn flex-1 border border-brand-red text-brand-red hover:bg-brand-red hover:text-brand-cream">{t.no}</button>
+         </div>
+      </div>
+   );
 };
 
 export default CookieConsent;

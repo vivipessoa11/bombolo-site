@@ -1,121 +1,106 @@
-import React from 'react';
-import { Milk, Wind, ThermometerSun, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
 import { Language } from '../App';
-import { Reveal } from './Reveal';
-import pistachioImage from '../src/assets/pistachio.webp';
 
-interface EducationProps {
-   language: Language;
-}
+const COPY = {
+   GR: {
+      title: 'Η διαφορά είναι ο αέρας',
+      intro: 'Το βιομηχανικό παγωτό χτυπιέται γρήγορα και φουσκώνει με αέρα. Το gelato γυρίζει αργά και μένει πυκνό. Σύρετε για να δείτε μέσα στη μπάλα.',
+      ice: 'Παγωτό', gel: 'Gelato', slider: 'Σύγκριση παγωτού και gelato', note: 'Σχηματική απεικόνιση',
+      facts: [
+         ['Υφή', 'Πυκνή και βελούδινη, χωρίς κρυστάλλους.'],
+         ['Θερμοκρασία', 'Το σερβίρουμε στους −13°C. Δεν παγώνει τη γλώσσα, κι έτσι η γεύση φτάνει ολόκληρη.'],
+         ['Συνταγή', 'Χωρίς συντηρητικά και χρωστικές.'],
+      ],
+   },
+   EN: {
+      title: 'The difference is the air',
+      intro: 'Industrial ice cream is whipped fast and swells with air. Gelato turns slowly and stays dense. Drag to look inside the scoop.',
+      ice: 'Ice cream', gel: 'Gelato', slider: 'Compare ice cream and gelato', note: 'Schematic illustration',
+      facts: [
+         ['Texture', 'Dense and velvety, with no crystals.'],
+         ['Temperature', 'We serve it at −13°C. It does not numb your tongue, so the whole flavour comes through.'],
+         ['Recipe', 'No preservatives and no colourings.'],
+      ],
+   },
+};
 
-const Education: React.FC<EducationProps> = ({ language }) => {
-   const t = {
-      title: language === 'GR' ? 'GELATO' : 'BOMBOLO: THE ESSENCE OF QUALITY',
-      subtitle: language === 'GR'
-         ? 'Μοναδικό Χειροποίητο Ιταλικό Gelato Bombolo το οποίο παράγουμε καθημερινά στο κατάστημα από υψηλής ποιότητας πρώτες ύλες με μοναδική κρεμώδη υφή και λίγα λιπαρά όπως ακριβώς πρέπει να είναι το ΑΥΘΕΝΤΙΚΟ και ΠΟΙΟΤΙΚΟ ΙΤΑΛΙΚΟ GELATO !!! Ολόφρεσκο, Χωρίς συντηρητικά και χρωστικές ουσίες. Φτιαγμένο με τα αγνότερα υλικά, ολόφρεσκα φρούτα και τις καλύτερες Ιταλικές συνταγές. Γεύσεις απίστευτες που τις δημιούργησε η γνώση και η αγάπη για το Gelato και που η κάθε μια από αυτές έχει την δική της ταυτότητα !!!'
-         : 'Gelato is not just ice cream. It is an experience of taste, texture, and temperature.',
-      cards: [
-         {
-            icon: Milk,
-            title: language === 'GR' ? 'Αγνά Υλικά' : 'Pure Ingredients',
-            desc: language === 'GR'
-               ? 'Αγνά και ποιοτικά υλικά σε συνταγές μοναδικές που δημιουργούν γεύση, υφή και απόλαυση!!!!'
-               : 'Pure and quality ingredients in unique recipes that create taste, texture and pleasure!!!!',
-         },
-         {
-            icon: Wind,
-            title: language === 'GR' ? 'Καθόλου Διογκωτικά' : 'No Overrun',
-            desc: language === 'GR'
-               ? 'Το Gelato αναδεύεται αργά. Αποτέλεσμα: πυκνή, βελούδινη υφή χωρίς κρυστάλλους.'
-               : 'Gelato is churned slowly. Result: dense, velvety texture without crystals.',
-         },
-         {
-            icon: ThermometerSun,
-            title: language === 'GR' ? 'Θερμοκρασία' : 'Temperature',
-            desc: language === 'GR'
-               ? 'Σερβίρεται σε υψηλότερη θερμοκρασία (-13°C) για να μην "παγώνει" τους γευστικούς κάλυκες και αλλοιώνει την γεύση.'
-               : 'Served at a higher temperature (-13°C) so it doesn\'t "freeze" your taste buds and alter the flavor.',
-         },
-         {
-            icon: Sparkles,
-            title: language === 'GR' ? 'Το Αποτέλεσμα' : 'The Result',
-            desc: language === 'GR'
-               ? 'Μια έκρηξη γεύσης που διαρκεί. Λιγότερα λιπαρά και ζάχαρη, περισσότερη απόλαυση.'
-               : 'An explosion of flavor that lasts. Less fat and sugar, more pleasure.',
-         },
-      ]
-   };
+/** Deterministic bubble packing, so the drawing is identical on every visit. */
+const bubbles = (n: number, min: number, max: number, gap: number, seed: number) => {
+   let s = seed;
+   const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+   const out: [number, number, number][] = [];
+   for (let k = 0; k < n * 60 && out.length < n; k++) {
+      const r = min + (max - min) * rnd() ** 2;
+      const a = rnd() * Math.PI * 2;
+      const d = Math.sqrt(rnd());
+      const x = 250 + Math.cos(a) * d * 245, y = 190 + Math.sin(a) * d * 190;
+      if (out.every(([X, Y, R]) => Math.hypot(X - x, Y - y) > R + r + gap)) out.push([x, y, r]);
+   }
+   return out;
+};
+const AIRY = bubbles(260, 5, 30, 3, 77);
+const DENSE = bubbles(46, 1.5, 4.5, 14, 11);
+/** Scoop outline with the ragged skirt a spatula leaves. */
+const SCOOP = 'M250 10C378 10 462 108 466 232C467 262 474 276 488 292C506 314 492 342 464 340C444 338 438 356 414 358C392 360 384 344 362 348C338 352 334 372 306 372C280 372 274 354 250 354C226 354 218 374 192 372C166 370 164 350 140 348C116 346 108 362 86 358C62 354 60 338 38 340C8 342 -4 314 12 292C26 274 33 262 34 232C38 108 122 10 250 10Z';
+/** Waffle cone under the scoop. */
+const CONE = 'M84 350L238 690C243 701 257 701 262 690L416 350Z';
+const WAFFLE = [0, 1, 2, 3, 4, 5].flatMap((i) => [`M${40 + i * 74} 340l190 420`, `M${460 - i * 74} 340l-190 420`]);
+
+const Education: React.FC<{ language: Language }> = ({ language }) => {
+   const t = COPY[language];
+   const [x, setX] = useState(50);
+   const px = x * 5;
 
    return (
-      <div className="py-24 bg-brand-cream overflow-hidden">
-         <div className="container mx-auto px-6">
-
-            {/* Header */}
-            <div className="text-center mb-16 max-w-3xl mx-auto">
-               <Reveal width="100%">
-                  <h2 className="font-serif text-3xl md:text-5xl text-brand-dark mb-6 leading-tight">
-                     {t.title}
-                  </h2>
-               </Reveal>
-               <Reveal width="100%" delay={200}>
-                  <p className="text-brand-brown/80 text-lg md:text-xl font-light leading-relaxed">
-                     {t.subtitle}
-                  </p>
-               </Reveal>
-            </div>
-
-            {/* Comparison Header */}
-            <div className="text-center mb-8 md:mb-12">
-               <span className="inline-block py-1 px-3 rounded-full bg-brand-pistachio/10 text-brand-pistachio font-bold text-xs tracking-widest uppercase mb-2">
-                  {language === 'GR' ? 'Η Διαφορά' : 'The Difference'}
-               </span>
-               <h3 className="font-serif text-2xl md:text-3xl text-brand-dark">
-                  Gelato vs Ice Cream
-               </h3>
-            </div>
-
-            <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
-
-               {/* Cards Grid / Carousel */}
-               <div className="lg:w-1/2 w-full">
-                  <div className="flex md:grid md:grid-cols-2 gap-6 overflow-x-auto snap-x snap-mandatory pb-6 md:pb-0 scrollbar-hide -mx-6 px-6 md:mx-0 md:px-0">
-                     {t.cards.map((card, idx) => (
-                        <Reveal key={idx} width="100%" delay={idx * 150} className="min-w-[280px] md:min-w-0 snap-center h-full">
-                           <div className="bg-white p-8 rounded-xl shadow-sm border border-brand-gold/20 hover:shadow-md transition-shadow duration-300 h-full flex flex-col items-start group">
-                              <div className="p-3 bg-brand-cream rounded-full text-brand-dark mb-4 group-hover:bg-brand-gold group-hover:text-white transition-colors">
-                                 <card.icon size={24} strokeWidth={1.5} />
-                              </div>
-                              <h3 className="font-serif text-xl font-bold text-brand-dark mb-3">
-                                 {card.title}
-                              </h3>
-                              <p className="text-gray-600 text-sm leading-relaxed">
-                                 {card.desc}
-                              </p>
-                           </div>
-                        </Reveal>
-                     ))}
-                  </div>
-               </div>
-
-               {/* Real Photo */}
-               <div className="lg:w-1/2 w-full relative">
-                  <Reveal width="100%" delay={400}>
-                     <div className="relative rounded-2xl overflow-hidden shadow-2xl aspect-[4/5] md:aspect-square lg:aspect-[4/5]">
-                        <img
-                           src={pistachioImage}
-                           alt="Authentic Bombolo Gelato"
-                           className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-1000 animate-pulse-slow"
-                           loading="lazy"
-                        />
-                        {/* Overlay Badge */}
-                        <div className="absolute bottom-8 left-8 bg-white/90 backdrop-blur-md px-6 py-4 rounded-lg shadow-lg border-l-4 border-brand-gold">
-                           <p className="font-serif text-brand-dark text-lg font-bold">100% Artisan</p>
-                           <p className="text-xs text-gray-500 uppercase tracking-wider">Made Daily</p>
-                        </div>
+      <div className="bg-brand-cream text-brand-text">
+         <div className="wrap py-24 lg:py-36 grid lg:grid-cols-2 gap-x-20 gap-y-14 items-center">
+            <div className="lg:order-2">
+               <h2 className="display text-brand-red">{t.title}</h2>
+               <p className="mt-7 text-xl leading-relaxed max-w-[30em]">{t.intro}</p>
+               <dl className="mt-12 border-t border-brand-red/25">
+                  {t.facts.map(([k, v]) => (
+                     <div key={k} className="grid sm:grid-cols-[10rem_1fr] gap-x-8 gap-y-1 py-5 border-b border-brand-red/25">
+                        <dt className="font-serif text-xl text-brand-red">{k}</dt>
+                        <dd className="max-w-[32em]">{v}</dd>
                      </div>
-                  </Reveal>
+                  ))}
+               </dl>
+            </div>
+            <div className="lg:order-1">
+               <div className="relative max-w-[28rem] mx-auto select-none focus-within:outline focus-within:outline-2 focus-within:outline-offset-8 focus-within:outline-brand-red/40">
+                  <svg viewBox="0 0 500 705" className="w-full h-auto" aria-hidden="true">
+                     <defs>
+                        <clipPath id="scoop"><path d={SCOOP} /></clipPath>
+                        <clipPath id="scoop-l"><rect width={px} height="500" /></clipPath>
+                        <clipPath id="cone"><path d={CONE} /></clipPath>
+                     </defs>
+                     <path d={CONE} fill="#E3BE85" />
+                     <g clipPath="url(#cone)" stroke="#B98343" strokeWidth="5">{WAFFLE.map((d) => <path key={d} d={d} />)}</g>
+                     <g clipPath="url(#scoop)">
+                        <rect width="500" height="500" fill="#AEB169" />
+                        {DENSE.map(([cx, cy, r]) => <circle key={cx} cx={cx} cy={cy} r={r} fill="#949A4E" />)}
+                        <g clipPath="url(#scoop-l)">
+                           <rect width="500" height="500" fill="#CDCF9F" />
+                           {AIRY.map(([cx, cy, r]) => <circle key={cx} cx={cx} cy={cy} r={r} fill="#F6F0E8" />)}
+                        </g>
+                     </g>
+                     <line x1={px} x2={px} y1="0" y2="382" stroke="#691f06" strokeWidth="1.5" />
+                     <circle cx={px} cy="190" r="22" fill="#691f06" />
+                     <path d={`M${px - 5} 183l-7 7 7 7M${px + 5} 183l7 7-7 7`} fill="none" stroke="#F6F0E8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <input
+                     type="range" min={0} max={100} value={x}
+                     onChange={(e) => setX(Number(e.target.value))}
+                     aria-label={t.slider}
+                     aria-valuetext={`${t.ice} ${x}%, ${t.gel} ${100 - x}%`}
+                     className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize touch-pan-y"
+                  />
                </div>
-
+               <div className="max-w-[28rem] mx-auto mt-8 flex justify-between items-baseline font-serif text-xl text-brand-red">
+                  <span>{t.ice}</span>
+                  <span className="font-sans text-sm text-brand-text/75">{t.note}</span>
+                  <span>{t.gel}</span>
+               </div>
             </div>
          </div>
       </div>

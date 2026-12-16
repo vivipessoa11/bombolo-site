@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import ReactGA from "react-ga4";
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Story from './components/Story';
@@ -9,15 +8,13 @@ import SocialProof from './components/SocialProof';
 import Locations from './components/Locations';
 import ContactForm from './components/ContactForm';
 import Footer from './components/Footer';
-import StickySocials from './components/StickySocials';
-import InstagramFeed from './components/InstagramFeed';
+import Join from './components/Join';
 import DeliveryModal from './components/DeliveryModal';
 import MobileQuickMenu from './components/MobileQuickMenu';
 import CookieConsent from './components/CookieConsent';
-import Preloader from './components/Preloader';
-import CustomCursor from './components/CustomCursor';
 import VotingPopup from './components/VotingPopup';
 import VotingBanner from './components/VotingBanner';
+import { startAnalytics } from './src/analytics';
 
 
 export type Language = 'GR' | 'EN';
@@ -42,11 +39,8 @@ export default function App() {
     };
     window.addEventListener('scroll', handleScroll);
 
-    // Initialize Google Analytics
-    if (import.meta.env.VITE_GA_MEASUREMENT_ID && import.meta.env.VITE_GA_MEASUREMENT_ID.startsWith('G-')) {
-      ReactGA.initialize(import.meta.env.VITE_GA_MEASUREMENT_ID);
-      ReactGA.send({ hitType: "pageview", page: window.location.pathname });
-    }
+    // Only runs if the visitor has accepted cookies before
+    startAnalytics();
 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -58,9 +52,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col font-sans overflow-x-hidden w-full">
-      <Preloader />
-      <CustomCursor />
+    <div className="min-h-screen flex flex-col font-sans w-full overflow-x-clip">
       <VotingBanner language={language} />
       <Navbar
         scrolled={scrolled}
@@ -69,7 +61,6 @@ export default function App() {
         language={language}
         setLanguage={setLanguage}
       />
-      <StickySocials />
       <MobileQuickMenu language={language} onOpenDelivery={() => setIsDeliveryOpen(true)} />
       <CookieConsent language={language} />
       <VotingPopup language={language} />
@@ -91,17 +82,17 @@ export default function App() {
       <main className="flex-grow">
         {/* Home/Hero Section */}
         <section id="home">
-          <Hero language={language} />
-        </section>
-
-        {/* Infographic / Educational Section */}
-        <section id="difference">
-          <Education language={language} />
+          <Hero language={language} onOpenDelivery={() => setIsDeliveryOpen(true)} />
         </section>
 
         {/* Our Story Section */}
         <section id="about">
           <Story language={language} />
+        </section>
+
+        {/* Gelato vs ice cream */}
+        <section id="difference">
+          <Education language={language} />
         </section>
 
         {/* Menu Section - ID matches Navbar link */}
@@ -110,18 +101,18 @@ export default function App() {
         </section>
 
         {/* Reviews Section */}
-        <section id="reviews" className="bg-white">
+        <section id="reviews">
           <SocialProof language={language} />
+        </section>
+
+        {/* Jobs, franchise and partnerships */}
+        <section id="join">
+          <Join language={language} onOpenContact={handleOpenContact} />
         </section>
 
         {/* Locations Section - ID matches Navbar link */}
         <section id="locations">
           <Locations language={language} />
-        </section>
-
-        {/* Instagram Feed */}
-        <section id="social">
-          <InstagramFeed language={language} />
         </section>
 
       </main>
