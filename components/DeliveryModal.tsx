@@ -61,11 +61,11 @@ const DeliveryModal: React.FC<DeliveryModalProps> = ({ isOpen, onClose, language
       <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-6">
          <div className="absolute inset-0 bg-brand-dark/80" onClick={onClose} />
          <div role="dialog" aria-modal="true" aria-label={t.title} className="rise relative w-full sm:max-w-3xl max-h-[92dvh] overflow-y-auto overscroll-contain bg-brand-cream text-brand-text grid sm:grid-cols-[14rem_1fr]">
+            <div className="sticky top-0 z-20 h-0 col-span-full flex justify-end"><button ref={closeRef} type="button" onClick={onClose} aria-label={t.close} className="shrink-0 m-2 w-12 h-12 rounded-full bg-brand-cream flex items-center justify-center text-brand-red"><X size={22} /></button></div>
             <div className="hidden sm:flex items-end justify-center bg-brand-red text-brand-cream pt-10 pb-12 overflow-hidden" aria-hidden="true">
                <Signora color={DRESS} drop className="h-56 w-auto" />
             </div>
             <div className="px-6 pt-8 pb-10 sm:p-10">
-               <button ref={closeRef} type="button" onClick={onClose} aria-label={t.close} className="absolute top-3 right-3 w-12 h-12 flex items-center justify-center text-brand-red"><X size={22} /></button>
                <h3 className="font-serif text-4xl sm:text-5xl leading-none text-brand-red pr-12">{t.title}</h3>
                <p className="mt-3">{t.text}</p>
                <ul className="mt-7 border-t border-brand-red/25">

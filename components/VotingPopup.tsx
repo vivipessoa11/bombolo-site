@@ -97,9 +97,9 @@ const VotingPopup: React.FC<VotingPopupProps> = ({ language }) => {
         <div className="fixed inset-0 z-[75] flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="voting-popup-title">
             <div className="absolute inset-0 bg-brand-dark/80" onClick={close} />
             <div className="rise relative bg-brand-cream text-brand-text w-full sm:max-w-4xl max-h-[92dvh] overflow-y-auto overscroll-contain grid sm:grid-cols-2">
-                <button type="button" onClick={close} aria-label={language === 'GR' ? 'Κλείσιμο' : 'Close'} className="absolute top-3 right-3 z-10 w-12 h-12 rounded-full bg-brand-cream text-brand-red flex items-center justify-center">
+                <div className="sticky top-0 z-20 h-0 col-span-full flex justify-end"><button type="button" onClick={close} aria-label={language === 'GR' ? 'Κλείσιμο' : 'Close'} className="shrink-0 m-2 w-12 h-12 rounded-full bg-brand-cream text-brand-red flex items-center justify-center">
                     <X size={22} />
-                </button>
+                </button></div>
                 <img src="/voting-egypt.webp" alt={t.photoAlt} width={1152} height={648} decoding="async" className="w-full h-48 sm:h-full object-cover" />
                 <div className="px-6 py-7 sm:p-10">
                     <h3 id="voting-popup-title" className="font-serif text-3xl sm:text-4xl leading-[1.1] text-brand-red sm:pr-8">{t.title}</h3>

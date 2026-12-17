@@ -66,7 +66,7 @@ const COPY = {
       today: (n: number) => (n === 1 ? '1 γεύση σήμερα' : `${n} γεύσεις σήμερα`),
       more: (n: number) => `Δείτε άλλες ${n}`,
       dress: 'Ντύστε τη σινιόρα. Διαλέξτε έως 4 γεύσεις και δείτε το φόρεμά της.',
-      seasonal: 'Χριστουγεννιάτικο',
+      seasonal: 'Χριστουγεννιάτικη',
       unavailable: 'Μη διαθέσιμο σήμερα',
       shopsLabel: 'Επιλέξτε κατάστημα',
       shopShort: { M: 'Μητροπόλεως 88', F: 'Τούμπα' } as Record<ShopCode, string>,
@@ -300,7 +300,7 @@ const FlavorExplorer: React.FC<{ language: Language; onOpenDelivery: () => void 
          <p className="mt-12 lg:mt-16 font-serif italic text-2xl lg:text-3xl text-brand-red max-w-[24em]">{t.dress}</p>
 
          <div className="mt-10 lg:mt-12 grid grid-cols-[minmax(0,1fr)_6.5rem] sm:grid-cols-[minmax(0,1fr)_12rem] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-x-5 lg:gap-x-20">
-            <div ref={listRef} className="min-w-0">
+            <div ref={listRef} className="min-w-0 lg:pb-[26vh]">
                {groups.map((g) => {
                   // Only shorten the plain full list: a filter or a search shows everything it found
                   const hiddenCount = cat === 'all' && !query.trim() && !finderActive && !opened.includes(g.key) && g.items.length > PHONE_LIMIT + 1 ? g.items.length - PHONE_LIMIT : 0;
@@ -364,8 +364,8 @@ const FlavorExplorer: React.FC<{ language: Language; onOpenDelivery: () => void 
             {/* She wears whatever you are looking at */}
             <div>
                <div className="sticky top-[34vh] lg:top-[calc(var(--banner-h,0px)+var(--nav-h)+3vh)] text-brand-red">
-                  <Signora color={flavorColor(active.id, active.category)} layers={look.colors} drop className={`block w-[7.25rem] sm:w-48 lg:w-auto h-auto max-w-none lg:mx-auto ${looks.length ? 'lg:h-[min(38vh,30rem)]' : 'lg:h-[min(62vh,40rem)]'}`} />
-                  {looks.length > 0 ? <div className="hidden lg:block mt-8"><LookPanel {...look} /></div> : (
+                  <Signora color={flavorColor(active.id, active.category)} layers={look.colors} drop className={`block w-[7.25rem] sm:w-48 lg:w-auto h-auto max-w-none lg:mx-auto ${looks.length ? 'lg:h-[min(36vh,30rem)]' : 'lg:h-[min(62vh,40rem)]'}`} />
+                  {looks.length > 0 ? <div className="hidden lg:block mt-6"><LookPanel {...look} /></div> : (
                   <div className="hidden lg:block text-center mt-12" aria-hidden="true">
                      <p className="font-serif italic text-3xl">{active.name}</p>
                      <p className="mt-1 text-brand-text/80">{whereText(active)}</p>

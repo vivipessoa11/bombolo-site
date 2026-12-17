@@ -118,13 +118,12 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
       ></div>
 
       <div className="relative bg-brand-cream w-full max-w-3xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute top-4 right-4 p-2 bg-white/50 hover:bg-white rounded-full transition-colors z-10"
-        >
-          <X size={24} className="text-brand-dark" />
-        </button>
+        {/* Stays in the corner while the form scrolls */}
+        <div className="sticky top-0 z-20 h-0 col-span-full flex justify-end">
+          <button type="button" onClick={onClose} aria-label={language === 'GR' ? 'Κλείσιμο' : 'Close'} className="shrink-0 m-2 w-12 h-12 flex items-center justify-center rounded-full bg-brand-cream text-brand-red">
+            <X size={24} />
+          </button>
+        </div>
 
         <div className="p-8 md:p-12">
           <div className="text-center mb-8">

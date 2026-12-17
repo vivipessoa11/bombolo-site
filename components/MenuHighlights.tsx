@@ -82,7 +82,7 @@ const MenuHighlights: React.FC<{ language: Language; onOpenDelivery: () => void 
    const t = COPY[language];
    return (
       <div className="bg-brand-cream text-brand-text">
-         <div className="wrap pb-16 lg:pb-24">
+         <div className="wrap pb-16 lg:pb-0">
             <FlavorExplorer language={language} onOpenDelivery={onOpenDelivery} />
          </div>
 

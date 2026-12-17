@@ -123,7 +123,7 @@ export const LookBar: React.FC<LookProps & { visible: boolean }> = ({ visible, .
             </div>
          )}
          <dialog ref={ref} aria-label={t.title} onClose={() => setOpen(false)} className="m-0 p-0 w-full max-w-none h-[100dvh] max-h-none bg-brand-cream text-brand-text overflow-y-auto">
-            <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="absolute top-3 right-3 w-12 h-12 flex items-center justify-center text-brand-red"><X size={24} /></button>
+            <div className="sticky top-0 z-20 h-0 col-span-full flex justify-end"><button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="shrink-0 m-2 rounded-full bg-brand-cream w-12 h-12 flex items-center justify-center text-brand-red"><X size={24} /></button></div>
             <div className="min-h-full flex flex-col items-center justify-center px-5 py-10 text-brand-red">
                <Signora color={colors[0] ?? ['#F3ECDD', '#E0D4BA']} layers={colors} drop className="h-[42dvh] w-auto mb-8" />
                <LookPanel {...look} onOpenDelivery={() => { setOpen(false); look.onOpenDelivery(); }} />
