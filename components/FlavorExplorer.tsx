@@ -203,7 +203,11 @@ const FlavorExplorer: React.FC<{ language: Language; onOpenDelivery: () => void 
          const leaving = pushed > 0 && box.top < 0;
          const k = leaving ? Math.max(0, 1 - pushed / el.offsetHeight) : 1;
          el.style.transform = k < 1 ? `scale(${k})` : '';
-         el.style.opacity = k < 1 ? String(Math.min(1, Math.max(0, (k - 0.2) / 0.3))) : '';
+         const opacity = k < 1 ? String(Math.min(1, Math.max(0, (k - 0.2) / 0.3))) : '';
+         el.style.opacity = opacity;
+         // The flavour name leaves with her; the panel with buttons stays usable
+         const caption = sticky.querySelector<HTMLElement>('[data-caption]');
+         if (caption) caption.style.opacity = opacity;
       };
       const ask = () => { raf ||= requestAnimationFrame(update); };
       const ro = new ResizeObserver(ask);
@@ -397,7 +401,7 @@ const FlavorExplorer: React.FC<{ language: Language; onOpenDelivery: () => void 
                      <Signora color={flavorColor(active.id, active.category)} layers={look.colors} drop className={`block w-[7.25rem] sm:w-48 lg:w-auto h-auto max-w-none lg:mx-auto ${looks.length ? 'lg:h-[min(36vh,30rem)]' : 'lg:h-[min(62vh,40rem)]'}`} />
                   </div>
                   {looks.length > 0 ? <div className="hidden lg:block mt-6"><LookPanel {...look} /></div> : (
-                  <div className="hidden lg:block text-center mt-12" aria-hidden="true">
+                  <div data-caption className="hidden lg:block text-center mt-12" aria-hidden="true">
                      <p className="font-serif italic text-3xl">{active.name}</p>
                      <p className="mt-1 text-brand-text/80">{whereText(active)}</p>
                   </div>
