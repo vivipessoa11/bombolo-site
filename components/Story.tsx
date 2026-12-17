@@ -1,167 +1,70 @@
-import React from 'react';
-import { Globe2, ChefHat, Droplet } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
 import { Language } from '../App';
-import bitterImage from '../src/assets/bitter.webp';
-import { Reveal } from './Reveal';
+import Melt from './Melt';
+import GelatoFilm from './GelatoFilm';
 
-interface StoryProps {
-  language: Language;
-}
+const COPY = {
+   GR: {
+      words: 'Κάθε μέρα ξεκινάμε από την αρχή. Αργό χτύπημα, ελάχιστος αέρας, καθαρή γεύση. Έτσι φτιάχνεται το gelato στην Ιταλία. Έτσι το φτιάχνουμε κι εμείς, στη Θεσσαλονίκη.',
+      title: 'Ένα ταξίδι σε κάθε κουταλιά',
+      p: [
+         'Το gelato μας θα σε περπατήσει στα σοκάκια της Νάπολης και του Παλέρμο, και στα χωριά της Τοσκάνης και της Λομβαρδίας.',
+         'Η βάφλα μας θα σε πάει βόλτα στη Λιέγη και στα κανάλια της Μπριζ. Οι γαλλικές σοκολάτες, στα δρομάκια του Παρισιού.',
+      ],
+   },
+   EN: {
+      words: 'Every day we start again. Slow churning, very little air, clear flavour. That is how gelato is made in Italy. That is how we make it, in Thessaloniki.',
+      title: 'A journey in every spoonful',
+      p: [
+         'Our founder travelled through Emilia-Romagna and Sicily to learn from the Italian maestros, then brought the craft home to Thessaloniki.',
+         'The gelato takes you through the alleys of Naples and Palermo. The waffle, to Liège and the canals of Bruges.',
+      ],
+   },
+};
 
-const Story: React.FC<StoryProps> = ({ language }) => {
-  const t = {
-    subtitle: language === 'GR' ? 'Sweet, Cool & Divine Creations' : 'The Founder\'s Story',
-    title: language === 'GR' ? 'A Journey in the World of Taste' : 'From The World to Thessaloniki',
-    p1: language === 'GR'
-      ? 'Το Gelato και όλα τα προϊόντα BOMBOLO παράγονται καθημερινά στον χώρο μας από τα πιο αγνά και υψηλής ποιότητας υλικά με μεγάλη φροντίδα και αγάπη με σκοπό και στόχο το ταξίδι στον μαγικό κόσμο της γεύσης!!!'
-      : 'Bombolo is the culmination of a life spent exploring. Our founder, a true citizen of the world, traveled extensively through Emilia–Romagna and Sicily, unlocking the age-old secrets of the Italian "maestros."',
-    p2: language === 'GR'
-      ? 'Με το μοναδικό του Ιταλικό Gelato και τα αρώματα του καφέ του θα περπατήσεις στα σοκάκια της Νάπολης, του Παλέρμο και στα ομορφότερα χωριά της Τοσκάνης και της Λομβαρδίας. Η βάφλα του θα σε πάει βόλτα στην Λιέγη και στα κανάλια του Μπρίζ ενώ οι γαλλικές του σοκολάτες στα ρομαντικότερα δρομάκια του Παρισιού και των Βρυξελών.'
-      : 'He brought this knowledge back to Thessaloniki, the gastronomic capital of Greece. Here, we fuse traditional Italian techniques with a relentless obsession for quality.',
-    sourceTitle: language === 'GR' ? 'Πρώτες Ύλες' : 'Premium Sourcing',
-    sourceDesc: language === 'GR' ? (
-      <>
-        Προμηθευόμαστε αυστηρά από τις καλύτερες περιοχές: <span className="font-serif text-brand-gold font-bold italic text-lg px-1">Bombolo Gelato</span>
-      </>
-    ) : (
-      <>
-        We source strictly from the best regions: <span className="font-serif text-brand-gold font-bold italic text-lg px-1">Bombolo Gelato</span>
-      </>
-    ),
-    prepTitle: language === 'GR' ? 'Καθημερινή Παρασκευή' : 'Prepared Daily',
-    prepDesc: language === 'GR' ? 'Το εργαστήριό μας δεν σταματά ποτέ. Παράγουμε το gelato μας φρέσκο κάθε μέρα για να εξασφαλίσουμε την τέλεια πυκνή, βελούδινη υφή.' : 'Our lab never stops. We churn our gelato fresh every single day to ensure the perfect dense, velvety texture.',
-    pureTitle: language === 'GR' ? 'Αγνά Συστατικά' : 'Pure Ingredients',
-    pureDesc: language === 'GR' ? 'Φρέσκο γάλα, εποχιακά φρούτα και μηδενικές τεχνητές συντομεύσεις. Μόνο αγνή, αυθεντική γεύση.' : 'Fresh milk, seasonal fruits, and zero artificial shortcuts. Just pure, authentic flavor.',
-  };
+const Story: React.FC<{ language: Language }> = ({ language }) => {
+   const t = COPY[language];
+   const ref = useRef<HTMLParagraphElement>(null);
 
-  return (
-    <div className="py-24 bg-brand-cream relative overflow-hidden">
-      {/* Decorative background element */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-brand-pistachio/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand-gold/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+   // Words light up one by one as the statement crosses the screen.
+   useEffect(() => {
+      const el = ref.current;
+      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const words = Array.from(el.children) as HTMLElement[];
+      let raf = 0;
+      const draw = () => {
+         raf = 0;
+         const r = el.getBoundingClientRect();
+         const vh = window.innerHeight;
+         const p = (vh * 0.85 - r.top) / (r.height + vh * 0.3);
+         words.forEach((w, i) => { w.style.opacity = String(Math.min(1, Math.max(0.25, (p * words.length - i) / 3))); });
+      };
+      const onScroll = () => { raf ||= requestAnimationFrame(draw); };
+      draw();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); };
+   }, [language]);
 
-      <div className="container mx-auto px-6 md:px-12 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-
-          {/* Image Composition */}
-          <div className="relative">
-            <Reveal width="100%">
-              <div className="aspect-[4/5] md:aspect-square overflow-hidden rounded-sm shadow-2xl border-4 border-white">
-                <img
-                  src={bitterImage}
-                  alt="Bitter Chocolate Gelato"
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                  loading="lazy"
-                />
-              </div>
-              {/* Floating Card */}
-              <div className="absolute -bottom-10 -right-6 md:-right-10 bg-brand-dark p-8 shadow-xl max-w-xs hidden md:block">
-                <div className="w-12 h-1 bg-brand-gold mb-4"></div>
-                <p className="font-serif italic text-brand-cream text-lg">
-                  "Excellence is not a luxury. It is our daily standard."
-                </p>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Text Content */}
-          <div className="space-y-8">
-            <Reveal width="100%" delay={200}>
-              <div>
-                <span className="text-brand-pistachio font-bold tracking-widest uppercase text-sm mb-2 block">{t.subtitle}</span>
-                <h2 className="font-serif text-4xl md:text-5xl text-brand-dark mb-6">{t.title}</h2>
-                <p className="text-brand-dark/80 leading-relaxed text-lg mb-4">
-                  {t.p1}
-                </p>
-                <p className="text-brand-dark/80 leading-relaxed text-lg">
-                  {t.p2}
-                </p>
-              </div>
-            </Reveal>
-
-            {/* Ingredient Highlights */}
-            <div className="flex flex-col space-y-6 md:space-y-6 pt-4 border-t border-brand-dark/10 md:block hidden">
-              <Reveal width="100%" delay={300}>
-                <div className="flex items-start gap-4">
-                  <div className="bg-brand-dark text-brand-gold p-3 rounded-full shrink-0">
-                    <Globe2 size={24} strokeWidth={1.5} />
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-xl text-brand-dark font-bold">{t.sourceTitle}</h4>
-                    <p className="text-brand-dark/70">{t.sourceDesc}</p>
-                  </div>
-                </div>
-              </Reveal>
-
-              <Reveal width="100%" delay={400}>
-                <div className="flex items-start gap-4">
-                  <div className="bg-brand-dark text-brand-gold p-3 rounded-full shrink-0">
-                    <ChefHat size={24} strokeWidth={1.5} />
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-xl text-brand-dark font-bold">{t.prepTitle}</h4>
-                    <p className="text-brand-dark/70">{t.prepDesc}</p>
-                  </div>
-                </div>
-              </Reveal>
-
-              <Reveal width="100%" delay={500}>
-                <div className="flex items-start gap-4">
-                  <div className="bg-brand-dark text-brand-gold p-3 rounded-full shrink-0">
-                    <Droplet size={24} strokeWidth={1.5} />
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-xl text-brand-dark font-bold">{t.pureTitle}</h4>
-                    <p className="text-brand-dark/70">{t.pureDesc}</p>
-                  </div>
-                </div>
-              </Reveal>
+   return (
+      <div className="relative overflow-x-clip bg-brand-red text-brand-cream">
+         <Melt color="#F6F0E8" />
+         {/* The film stays in view while the words go by */}
+         <div className="lg:grid lg:grid-cols-[1.25fr_1fr]">
+         <div className="px-[var(--gutter)] lg:pr-16 xl:pr-24 pt-56 lg:pt-[24rem] pb-16 lg:pb-[16rem]">
+            <p ref={ref} className="font-serif text-[clamp(2rem,4.3vw,4.75rem)] leading-[1.16] tracking-[-0.015em]">
+               {t.words.split(' ').map((w, i) => <span key={`${language}${i}`}>{w} </span>)}
+            </p>
+            <h2 className="mt-20 lg:mt-40 font-serif italic text-3xl lg:text-5xl leading-tight max-w-[11em]">{t.title}</h2>
+            <div className="mt-8 grid sm:grid-cols-2 gap-x-12 gap-y-6 text-brand-cream/90">
+               {t.p.map((p) => <p key={p}>{p}</p>)}
             </div>
-
-            {/* Mobile Carousel Version */}
-            <div className="md:hidden flex overflow-x-auto snap-x snap-mandatory gap-4 pt-4 border-t border-brand-dark/10 pb-4 scrollbar-hide -mx-6 px-6">
-              <div className="min-w-[280px] snap-center bg-white/50 p-4 rounded-lg border border-brand-dark/5">
-                <div className="flex items-start gap-3">
-                  <div className="bg-brand-dark text-brand-gold p-2 rounded-full shrink-0">
-                    <Globe2 size={20} strokeWidth={1.5} />
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-lg text-brand-dark font-bold mb-1">{t.sourceTitle}</h4>
-                    <p className="text-brand-dark/70 text-sm leading-relaxed">{t.sourceDesc}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="min-w-[280px] snap-center bg-white/50 p-4 rounded-lg border border-brand-dark/5">
-                <div className="flex items-start gap-3">
-                  <div className="bg-brand-dark text-brand-gold p-2 rounded-full shrink-0">
-                    <ChefHat size={20} strokeWidth={1.5} />
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-lg text-brand-dark font-bold mb-1">{t.prepTitle}</h4>
-                    <p className="text-brand-dark/70 text-sm leading-relaxed">{t.prepDesc}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="min-w-[280px] snap-center bg-white/50 p-4 rounded-lg border border-brand-dark/5">
-                <div className="flex items-start gap-3">
-                  <div className="bg-brand-dark text-brand-gold p-2 rounded-full shrink-0">
-                    <Droplet size={20} strokeWidth={1.5} />
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-lg text-brand-dark font-bold mb-1">{t.pureTitle}</h4>
-                    <p className="text-brand-dark/70 text-sm leading-relaxed">{t.pureDesc}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
+         </div>
+         <div className="relative z-10">
+            <GelatoFilm language={language} className="h-[125vw] max-h-[85svh] lg:max-h-none lg:sticky lg:top-[calc(var(--banner-h,0px)+var(--nav-h))] lg:h-[calc(100svh-var(--banner-h,0px)-var(--nav-h))]" />
+         </div>
+         </div>
       </div>
-    </div>
-  );
+   );
 };
 
 export default Story;

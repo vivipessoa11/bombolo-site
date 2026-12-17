@@ -1,9 +1,11 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ChevronDown, Info, RotateCcw, Search, X } from 'lucide-react';
+import { Check, Plus, Search, X } from 'lucide-react';
 import type { Language } from '../App';
 import { flavorData, type Flavor, type FlavorCategory, type ShopCode } from '../src/data/flavors';
-import FlavorArt from './FlavorArt';
+import { flavorColor } from '../src/data/flavorColors';
+import Signora from './Signora';
+import { LookBar, LookPanel } from './SignoraLook';
+import { MAX_FLAVORS } from '../src/brand/dress';
 
 /* ------------------------------------------------------------------ */
 /*  Data helpers (everything is derived from src/data/flavors.ts)      */
@@ -61,152 +63,94 @@ const SHOP_COUNT: Record<ShopCode, number> = {
 
 const COPY = {
    GR: {
-      title: 'Οι γεύσεις μας',
       today: (n: number) => (n === 1 ? '1 γεύση σήμερα' : `${n} γεύσεις σήμερα`),
-      seasonal: 'Χριστουγεννιάτικο',
+      more: (n: number) => `Δείτε άλλες ${n}`,
+      dress: 'Ντύστε τη σινιόρα. Διαλέξτε έως 4 γεύσεις και δείτε το φόρεμά της.',
+      seasonal: 'Χριστουγεννιάτικη',
       unavailable: 'Μη διαθέσιμο σήμερα',
-      kicker: 'Εξερευνήστε τις Γεύσεις',
       shopsLabel: 'Επιλέξτε κατάστημα',
-      shop: { M: 'Μητροπόλεως 88', F: 'Γρ. Λαμπράκη 150, Τούμπα' } as Record<ShopCode, string>,
       shopShort: { M: 'Μητροπόλεως 88', F: 'Τούμπα' } as Record<ShopCode, string>,
-      nFlavors: (n: number) => (n === 1 ? '1 γεύση' : `${n} γεύσεις`),
       catsLabel: 'Κατηγορία',
       cats: { all: 'Όλες', crema: 'Κρέμες', chocolate: 'Σοκολάτες', sorbet: 'Sorbet Φρούτων', nosugar: 'Χωρίς Ζάχαρη' } as Record<CatFilter, string>,
       searchLabel: 'Αναζήτηση γεύσης',
-      searchPh: 'Αναζήτηση: π.χ. φουντούκι, caramel…',
       clear: 'Καθαρισμός αναζήτησης',
       status: (n: number, shop: string) => `${n === 1 ? '1 γεύση' : `${n} γεύσεις`} · ${shop}`,
       emptyTitle: 'Δεν βρέθηκε γεύση',
       emptyText: 'Δοκιμάστε άλλη λέξη ή κατηγορία, ή δείτε το άλλο κατάστημα.',
       emptyReset: 'Εμφάνιση όλων',
       finderTitle: 'Βρες τη γεύση σου',
-      finderSub: 'Τρεις γρήγορες ερωτήσεις, από τη σημερινή βιτρίνα.',
       q1: 'Κρεμώδες ή δροσερό;', q1a: 'Κρεμώδες', q1b: 'Δροσερό',
       q2: 'Με σοκολάτα ή χωρίς;', q2a: 'Με σοκολάτα', q2b: 'Χωρίς σοκολάτα',
       q3: 'Με ή χωρίς ζάχαρη;', q3a: 'Με ζάχαρη', q3b: 'Χωρίς ζάχαρη',
       matches: (n: number) => (n === 1 ? '1 γεύση ταιριάζει' : `${n} γεύσεις ταιριάζουν`),
       noMatches: 'Καμία γεύση δεν ταιριάζει — δοκιμάστε άλλο συνδυασμό.',
       reset: 'Επαναφορά',
-      forYou: 'Για εσάς',
       askStore: 'Ρωτήστε στο κατάστημα για τη διαθεσιμότητα σήμερα.',
-      noSugarMore: 'Τι σημαίνει «χωρίς ζάχαρη»;',
       availableAt: 'Στη βιτρίνα',
-      details: 'Λεπτομέρειες',
+      kcal: (n: number) => `περίπου ${n} kcal ανά 100 g`,
       popupText: 'Χωρίς προσθήκη ζάχαρης – γλυκαίνεται με μαλτιτόλη & σορβιτόλη (πολυόλες). Η υπερβολική κατανάλωση μπορεί να έχει ήπια υπακτική δράση.',
-      close: 'Κλείσιμο',
    },
    EN: {
-      title: 'Our Flavours',
       today: (n: number) => (n === 1 ? '1 flavour today' : `${n} flavours today`),
+      more: (n: number) => `See ${n} more`,
+      dress: 'Dress the signora. Pick up to 4 flavours and watch her dress.',
       seasonal: 'Festive',
       unavailable: 'Not available today',
-      kicker: 'Explore Flavors',
       shopsLabel: 'Choose a shop',
-      shop: { M: 'Mitropoleos 88', F: 'Toumba' } as Record<ShopCode, string>,
       shopShort: { M: 'Mitropoleos 88', F: 'Toumba' } as Record<ShopCode, string>,
-      nFlavors: (n: number) => (n === 1 ? '1 flavour' : `${n} flavours`),
       catsLabel: 'Category',
       cats: { all: 'All', crema: 'Crema', chocolate: 'Chocolate', sorbet: 'Fruit Sorbet', nosugar: 'No Sugar' } as Record<CatFilter, string>,
       searchLabel: 'Search flavours',
-      searchPh: 'Search: e.g. hazelnut, caramel…',
       clear: 'Clear search',
       status: (n: number, shop: string) => `${n === 1 ? '1 flavour' : `${n} flavours`} · ${shop}`,
       emptyTitle: 'No flavour found',
       emptyText: 'Try another word or category, or check the other shop.',
       emptyReset: 'Show all',
       finderTitle: 'Find your flavour',
-      finderSub: "Three quick questions, from today's showcase.",
       q1: 'Creamy or refreshing?', q1a: 'Creamy', q1b: 'Refreshing',
       q2: 'With or without chocolate?', q2a: 'With chocolate', q2b: 'Without chocolate',
       q3: 'With or without sugar?', q3a: 'With sugar', q3b: 'No sugar',
       matches: (n: number) => (n === 1 ? '1 flavour matches' : `${n} flavours match`),
       noMatches: 'No flavour matches — try another combination.',
       reset: 'Reset',
-      forYou: 'For you',
       askStore: "Ask in store for today's availability.",
-      noSugarMore: 'What does “no sugar” mean?',
       availableAt: 'In the showcase',
-      details: 'Details',
+      kcal: (n: number) => `about ${n} kcal per 100 g`,
       popupText: 'No added sugar – sweetened with maltitol & sorbitol (polyols). Excessive consumption may have a mild laxative effect.',
-      close: 'Close',
    },
 };
-
-/* ------------------------------------------------------------------ */
-/*  Scoped styles + motion (all motion off under reduced-motion)       */
-/* ------------------------------------------------------------------ */
-
-const CSS = `
-.fx-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.fx-thumb{transition:transform .45s cubic-bezier(.22,1,.36,1)}
-.fx-card{transition:opacity .35s ease,box-shadow .35s ease,border-color .35s ease,transform .35s ease}
-.fx-card:hover{box-shadow:0 14px 32px -18px rgba(43,26,23,.45);border-color:rgba(197,154,59,.75)}
-.fx-card[data-off="true"]:hover{box-shadow:0 10px 24px -18px rgba(43,26,23,.35);border-color:rgba(43,26,23,.28)}
-.fx-off-art{filter:grayscale(1);opacity:.55}
-.fx-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
-.fx-more[data-open="true"]{grid-template-rows:1fr}
-.fx-more>div{overflow:hidden;min-height:0}
-.fx-art{transition:transform .6s cubic-bezier(.22,1,.36,1);will-change:transform}
-.fx-art .fa-scoop{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.fx-art .fa-spark{transform-box:fill-box;transform-origin:center;opacity:.5}
-.fx-chev{transition:transform .3s ease}
-.fx-finder-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
-.fx-finder-body[data-open="true"]{grid-template-rows:1fr}
-.fx-finder-body>div{overflow:hidden;min-height:0}
-@keyframes fx-rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes fx-slide-l{from{opacity:0;transform:translateX(18px)}}
-@keyframes fx-slide-r{from{opacity:0;transform:translateX(-18px)}}
-@keyframes fx-twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
-@keyframes fx-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2.5deg)}}
-@media (prefers-reduced-motion:no-preference){
-  .fx-grid[data-dir="next"]{animation:fx-slide-l .45s cubic-bezier(.22,1,.36,1) backwards}
-  .fx-grid[data-dir="prev"]{animation:fx-slide-r .45s cubic-bezier(.22,1,.36,1) backwards}
-  .fx-enter{animation:fx-rise .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0) * 45ms)}
-  .fx-card:hover .fx-art,.fx-trigger:focus-visible .fx-art,.fx-trigger:active .fx-art,.fx-card[data-open="true"] .fx-art{transform:translateY(-3px) rotate(-3deg) scale(1.04)}
-  .fx-card:hover .fa-scoop,.fx-trigger:focus-visible .fa-scoop,.fx-trigger:active .fa-scoop,.fx-card[data-open="true"] .fa-scoop{animation:fx-float 2.8s ease-in-out infinite}
-  .fx-card:hover .fa-spark,.fx-trigger:focus-visible .fa-spark,.fx-trigger:active .fa-spark,.fx-card[data-open="true"] .fa-spark{animation:fx-twinkle 1.6s ease-in-out infinite}
-  .fx-card:hover .fa-spark-2,.fx-trigger:focus-visible .fa-spark-2,.fx-trigger:active .fa-spark-2,.fx-card[data-open="true"] .fa-spark-2{animation-delay:.55s}
-}
-@media (prefers-reduced-motion:reduce){
-  .fx-root *,.fx-root *::before,.fx-root *::after{animation:none!important;transition:none!important}
-}
-`;
-
-const FOCUS = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-berry focus-visible:ring-offset-2';
-const FOCUS_DARK = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark';
 
 /* ------------------------------------------------------------------ */
 /*  Component                                                          */
 /* ------------------------------------------------------------------ */
 
 type Answers = { texture: 'creamy' | 'fresh' | null; choc: 'with' | 'without' | null; sugar: 'with' | 'without' | null };
+/** Phones list this many flavours per category until asked for more. */
+const PHONE_LIMIT = 4;
 const NO_ANSWERS: Answers = { texture: null, choc: null, sugar: null };
 
-interface FlavorExplorerProps {
-   language: Language;
-}
+const chip = (on: boolean) =>
+   `shrink-0 min-h-[2.75rem] px-4 rounded-full border transition-colors duration-200 ${on
+      ? 'bg-brand-red border-brand-red text-brand-cream'
+      : 'border-brand-red/35 text-brand-red hover:border-brand-red'}`;
 
-const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
+const FlavorExplorer: React.FC<{ language: Language; onOpenDelivery: () => void }> = ({ language, onOpenDelivery }) => {
    const t = COPY[language];
    const uid = useId();
-   const panelId = `${uid}-panel`;
-   const tabId = (s: ShopCode) => `${uid}-tab-${s}`;
 
    const [shop, setShop] = useState<ShopCode>('M');
-   const [dir, setDir] = useState<'next' | 'prev'>('next');
    const [cat, setCat] = useState<CatFilter>('all');
    const [query, setQuery] = useState('');
-   const [openId, setOpenId] = useState<string | null>(null);
    const [finderOpen, setFinderOpen] = useState(false);
    const [answers, setAnswers] = useState<Answers>(NO_ANSWERS);
-   const [showNoSugarInfo, setShowNoSugarInfo] = useState(false);
+   const [opened, setOpened] = useState<string[]>([]);
+   const [activeId, setActiveId] = useState('pistacchio');
+   const [picked, setPicked] = useState<string[]>([]);
+   const figureRef = useRef<HTMLDivElement>(null);
+   const [inView, setInView] = useState(false);
+   const listRef = useRef<HTMLDivElement>(null);
 
-   const tabRefs = useRef<Record<ShopCode, HTMLButtonElement | null>>({ M: null, F: null });
-   const infoTriggerRef = useRef<HTMLButtonElement | null>(null);
-   const popupOkRef = useRef<HTMLButtonElement | null>(null);
-
-   /* ----- lists for the current shop + category + search -----
-      visible = available today (the only list that is counted and used by the finder)
+   /* visible = available today (the only list that is counted and used by the finder)
       resting = in the shop's repertoire but not available today (shown after, never counted) */
    const { visible, resting } = useMemo(() => {
       const q = norm(query.trim());
@@ -222,66 +166,92 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
          resting: ITEMS.filter((f) => restingIn(f, shop) && inCat(f) && found(f)),
       };
    }, [shop, cat, query]);
-   const cards = useMemo(
-      () => [...visible.map((f) => ({ f, off: false })), ...resting.map((f) => ({ f, off: true }))],
-      [visible, resting],
-   );
+
+   const groups = useMemo(() => [
+      ...CATEGORY_ORDER.map((c) => ({ key: c as string, title: t.cats[c], items: visible.filter((f) => f.category === c), off: false })),
+      { key: 'off', title: t.unavailable, items: resting, off: true },
+   ].filter((g) => g.items.length > 0), [visible, resting, t]);
+
+   /* The flavour crossing the middle of the screen dresses the signora. */
+   useEffect(() => {
+      const root = listRef.current;
+      if (!root) return;
+      const io = new IntersectionObserver(
+         (entries) => entries.forEach((e) => { if (e.isIntersecting) setActiveId((e.target as HTMLElement).dataset.flavor!); }),
+         { rootMargin: '-50% 0px -49.5% 0px' },
+      );
+      root.querySelectorAll('[data-flavor]').forEach((el) => io.observe(el));
+      return () => io.disconnect();
+   }, [groups]);
+
+   /* The phone bar shows only while the list is on screen. */
+   useEffect(() => {
+      const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: '-35% 0px -35% 0px' });
+      io.observe(listRef.current!);
+      return () => io.disconnect();
+   }, []);
+
+   /* Computers: when the list ends, she shrinks and fades in place, so the header never cuts her head. */
+   useEffect(() => {
+      const el = figureRef.current!;
+      let raf = 0;
+      const update = () => {
+         raf = 0;
+         const sticky = el.parentElement!;
+         const pushed = window.innerWidth < 1024 ? 0 : Math.max(0, parseFloat(getComputedStyle(sticky).top) - sticky.getBoundingClientRect().top);
+         const box = sticky.parentElement!.getBoundingClientRect();
+         const leaving = pushed > 0 && box.top < 0;
+         const k = leaving ? Math.max(0, 1 - pushed / el.offsetHeight) : 1;
+         el.style.transform = k < 1 ? `scale(${k})` : '';
+         const opacity = k < 1 ? String(Math.min(1, Math.max(0, (k - 0.2) / 0.3))) : '';
+         el.style.opacity = opacity;
+         // The flavour name leaves with her; the panel with buttons stays usable
+         const caption = sticky.querySelector<HTMLElement>('[data-caption]');
+         if (caption) caption.style.opacity = opacity;
+      };
+      const ask = () => { raf ||= requestAnimationFrame(update); };
+      const ro = new ResizeObserver(ask);
+      ro.observe(el);
+      ro.observe(listRef.current!);
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      return () => {
+         cancelAnimationFrame(raf);
+         ro.disconnect();
+         window.removeEventListener('scroll', ask);
+         window.removeEventListener('resize', ask);
+      };
+   }, []);
+
+   const looks = picked.map((id) => ITEMS.find((f) => f.id === id)!);
+   const full = picked.length >= MAX_FLAVORS;
+   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < MAX_FLAVORS ? [...p, id] : p));
+   const look = {
+      language, flavors: looks, colors: looks.map((f) => flavorColor(f.id, f.category)),
+      onRemove: toggle, onClear: () => setPicked([]), onOpenDelivery,
+   };
+
+   const shown = [...visible, ...resting];
+   const active = shown.find((f) => f.id === activeId) ?? shown[0] ?? ITEMS.find((f) => f.id === 'fior-di-latte')!;
 
    /* ----- guided finder ----- */
-   const finderActive = answers.texture !== null || answers.choc !== null || answers.sugar !== null;
+   const finderActive = Object.values(answers).some(Boolean);
    const isMatch = (f: Item) =>
       (answers.texture === null || (answers.texture === 'creamy') === f.creamy) &&
       (answers.choc === null || (answers.choc === 'with') === f.chocolate) &&
       (answers.sugar === null || (answers.sugar === 'without') === f.noSugar);
    const matchCount = finderActive ? visible.filter(isMatch).length : 0;
-
-   const answer = <K extends keyof Answers>(key: K, value: Answers[K]) => {
-      const next = { ...answers, [key]: answers[key] === value ? null : value };
+   const answer = (key: keyof Answers, value: string) => {
+      const next = { ...answers, [key]: answers[key] === value ? null : value } as Answers;
       setAnswers(next);
       // No-sugar flavours are only listed under their own filter, so follow the answer there.
       if (next.sugar === 'without') setCat('nosugar');
       else if (cat === 'nosugar' && key === 'sugar') setCat('all');
    };
-
    const resetFinder = () => {
       if (answers.sugar === 'without' && cat === 'nosugar') setCat('all');
       setAnswers(NO_ANSWERS);
    };
-   const resetAll = () => { setCat('all'); setQuery(''); setAnswers(NO_ANSWERS); };
-
-   /* ----- tabs ----- */
-   const selectShop = (next: ShopCode, focus = false) => {
-      if (next !== shop) {
-         setDir(SHOP_ORDER.indexOf(next) > SHOP_ORDER.indexOf(shop) ? 'next' : 'prev');
-         setShop(next);
-         setOpenId(null);
-      }
-      if (focus) tabRefs.current[next]?.focus();
-   };
-   const onTabKey = (e: React.KeyboardEvent) => {
-      const i = SHOP_ORDER.indexOf(shop);
-      const n = SHOP_ORDER.length;
-      const to =
-         e.key === 'ArrowRight' || e.key === 'ArrowDown' ? SHOP_ORDER[(i + 1) % n]
-         : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? SHOP_ORDER[(i - 1 + n) % n]
-         : e.key === 'Home' ? SHOP_ORDER[0]
-         : e.key === 'End' ? SHOP_ORDER[n - 1]
-         : null;
-      if (to) { e.preventDefault(); selectShop(to, true); }
-   };
-
-   /* ----- no-sugar popup: Escape closes, focus moves in and back ----- */
-   useEffect(() => {
-      if (!showNoSugarInfo) return;
-      const trigger = infoTriggerRef.current;
-      popupOkRef.current?.focus();
-      const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowNoSugarInfo(false); };
-      document.addEventListener('keydown', onKey);
-      return () => { document.removeEventListener('keydown', onKey); trigger?.focus(); };
-   }, [showNoSugarInfo]);
-
-   const gridKey = `${shop}-${cat}`;
-   const catKeys: CatFilter[] = ['all', ...CATEGORY_ORDER];
 
    const questions: { key: keyof Answers; label: string; options: [string, string][] }[] = [
       { key: 'texture', label: t.q1, options: [['creamy', t.q1a], ['fresh', t.q1b]] },
@@ -289,345 +259,157 @@ const FlavorExplorer: React.FC<FlavorExplorerProps> = ({ language }) => {
       { key: 'sugar', label: t.q3, options: [['with', t.q3a], ['without', t.q3b]] },
    ];
 
-   return (
-      <section className="fx-root mb-16" aria-labelledby={`${uid}-title`}>
-         <style>{CSS}</style>
+   const whereText = (f: Item) => {
+      const here = SHOP_ORDER.filter((s) => inShop(f, s));
+      return here.length ? `${t.availableAt}: ${here.map((s) => t.shopShort[s]).join(', ')}` : t.askStore;
+   };
 
-         {/* ---------- Header ---------- */}
-         <header className="text-center mb-8 md:mb-10">
-            <p className="text-brand-dark/70 text-xs font-bold uppercase tracking-[0.25em] mb-3">{t.kicker}</p>
-            <h3 id={`${uid}-title`} className="font-serif text-3xl md:text-4xl text-brand-dark">{t.title}</h3>
-            <p className="mt-2 font-serif italic text-base md:text-lg text-brand-berry">
-               {t.today(SHOP_COUNT[shop])} <span className="text-brand-gold" aria-hidden="true">·</span> {t.shopShort[shop]}
-            </p>
-            <div className="mt-4 flex items-center justify-center gap-3" aria-hidden="true">
-               <span className="h-px w-14 md:w-24 bg-gradient-to-r from-transparent to-brand-gold" />
-               <span className="w-1.5 h-1.5 rotate-45 bg-brand-gold" />
-               <span className="w-2 h-2 rotate-45 border border-brand-gold" />
-               <span className="w-1.5 h-1.5 rotate-45 bg-brand-gold" />
-               <span className="h-px w-14 md:w-24 bg-gradient-to-l from-transparent to-brand-gold" />
+   return (
+      <section aria-labelledby={`${uid}-title`}>
+         <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-x-16 gap-y-8">
+            <h2 id={`${uid}-title`} className="display text-brand-red">{t.today(SHOP_COUNT[shop])}</h2>
+            <div role="group" aria-label={t.shopsLabel} className="flex gap-8 text-lg">
+               {SHOP_ORDER.map((s) => (
+                  <button
+                     key={s}
+                     type="button"
+                     aria-pressed={shop === s}
+                     onClick={() => setShop(s)}
+                     className={`pb-2 border-b-2 text-left transition-colors ${shop === s ? 'border-brand-red text-brand-red' : 'border-transparent text-brand-text/75 hover:text-brand-red'}`}
+                  >
+                     {t.shopShort[s]}
+                  </button>
+               ))}
             </div>
          </header>
 
-         {/* ---------- 1) Shop switch ---------- */}
-         <div
-            role="tablist"
-            aria-label={t.shopsLabel}
-            className="relative grid grid-cols-2 max-w-xl mx-auto p-1 rounded-full bg-brand-cream border border-brand-gold/40 shadow-inner"
-         >
-            <span
-               aria-hidden="true"
-               className="fx-thumb absolute top-1 bottom-1 left-1 rounded-full bg-brand-dark shadow-md"
-               style={{ width: 'calc(50% - 0.25rem)', transform: shop === 'F' ? 'translateX(100%)' : 'none' }}
-            />
-            {SHOP_ORDER.map((s) => {
-               const selected = shop === s;
-               return (
-                  <button
-                     key={s}
-                     ref={(el) => { tabRefs.current[s] = el; }}
-                     id={tabId(s)}
-                     type="button"
-                     role="tab"
-                     aria-selected={selected}
-                     aria-controls={panelId}
-                     tabIndex={selected ? 0 : -1}
-                     onClick={() => selectShop(s)}
-                     onKeyDown={onTabKey}
-                     className={`relative z-10 min-h-[52px] px-3 py-2 rounded-full flex flex-col items-center justify-center text-center transition-colors duration-300 ${FOCUS} ${selected ? 'text-brand-cream' : 'text-brand-dark hover:text-brand-berry'}`}
-                  >
-                     <span className="font-serif font-bold text-[13px] sm:text-base leading-tight">{t.shop[s]}</span>
-                     <span className={`text-[11px] tracking-wide mt-0.5 ${selected ? 'text-brand-gold' : 'text-brand-dark/70'}`}>
-                        {t.nFlavors(SHOP_COUNT[s])}
-                     </span>
-                  </button>
-               );
-            })}
-         </div>
-
-         {/* ---------- 2) Filters + search ---------- */}
-         <div className="mt-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div role="group" aria-label={t.catsLabel} className="flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 py-1 lg:flex-wrap">
-               {catKeys.map((c) => {
-                  const on = cat === c;
-                  return (
-                     <button
-                        key={c}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => { setCat(c); setOpenId(null); }}
-                        className={`shrink-0 min-h-[40px] px-4 rounded-full border text-sm font-bold tracking-wide transition-colors duration-200 ${FOCUS} ${on
-                           ? 'bg-brand-dark border-brand-dark text-brand-gold'
-                           : 'bg-white border-brand-gold/50 text-brand-dark hover:border-brand-dark'}`}
-                     >
-                        {t.cats[c]}
-                     </button>
-                  );
-               })}
+         <div className="mt-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div role="group" aria-label={t.catsLabel} className="flex gap-2 overflow-x-auto scrollbar-hide -mx-[var(--gutter)] px-[var(--gutter)] lg:mx-0 lg:px-0 py-1">
+               {(['all', ...CATEGORY_ORDER] as CatFilter[]).map((c) => (
+                  <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={chip(cat === c)}>{t.cats[c]}</button>
+               ))}
+               <button type="button" aria-expanded={finderOpen} aria-controls={`${uid}-finder`} onClick={() => setFinderOpen((o) => !o)} className="shrink-0 min-h-[2.75rem] px-4 text-brand-red">
+                  <span className="link-line">{t.finderTitle}</span>
+               </button>
             </div>
-
-            <div className="relative lg:w-72 shrink-0">
-               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-dark/60 pointer-events-none" aria-hidden="true" />
+            <div className="relative lg:w-72 shrink-0 text-brand-red">
+               <Search size={18} className="absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => { setQuery(e.target.value); setOpenId(null); }}
-                  aria-label={t.searchLabel}
-                  placeholder={t.searchPh}
-                  autoComplete="off"
-                  className={`w-full min-h-[44px] pl-10 pr-10 rounded-full bg-white border border-brand-gold/50 text-sm text-brand-dark placeholder:text-brand-dark/60 [&::-webkit-search-cancel-button]:hidden ${FOCUS}`}
+                  type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+                  aria-label={t.searchLabel} placeholder={t.searchLabel} autoComplete="off"
+                  className="w-full min-h-[2.75rem] pl-8 pr-10 bg-transparent border-b border-brand-red/40 focus:border-brand-red focus:outline-none text-base placeholder:text-brand-text/75 [&::-webkit-search-cancel-button]:hidden"
                />
                {query && (
-                  <button
-                     type="button"
-                     onClick={() => setQuery('')}
-                     aria-label={t.clear}
-                     className={`absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-brand-dark/70 hover:text-brand-dark hover:bg-brand-cream ${FOCUS}`}
-                  >
-                     <X size={16} aria-hidden="true" />
-                  </button>
+                  <button type="button" onClick={() => setQuery('')} aria-label={t.clear} className="absolute right-0 top-0 w-11 h-11 flex items-center justify-center"><X size={18} /></button>
                )}
             </div>
          </div>
 
-         {/* ---------- 3) Guided finder ---------- */}
-         <div className="mt-6 rounded-2xl bg-brand-dark text-brand-cream border border-brand-gold/40 shadow-lg overflow-hidden">
-            <button
-               type="button"
-               aria-expanded={finderOpen}
-               aria-controls={`${uid}-finder`}
-               onClick={() => setFinderOpen((o) => !o)}
-               className={`w-full flex items-center justify-between gap-4 px-5 md:px-7 py-4 text-left rounded-2xl ${FOCUS_DARK}`}
-            >
-               <span className="flex items-center gap-3 min-w-0">
-                  <span className="w-2 h-2 rotate-45 bg-brand-gold shrink-0" aria-hidden="true" />
-                  <span className="min-w-0">
-                     <span className="block font-serif text-lg md:text-xl text-brand-gold leading-tight">{t.finderTitle}</span>
-                     <span className="block text-xs text-brand-cream/80 mt-0.5">{t.finderSub}</span>
-                  </span>
-               </span>
-               <span className="flex items-center gap-3 shrink-0">
-                  {finderActive && (
-                     <span className="hidden sm:inline text-xs font-bold text-brand-dark bg-brand-gold rounded-full px-2.5 py-1">{t.matches(matchCount)}</span>
-                  )}
-                  <ChevronDown size={20} aria-hidden="true" className={`fx-chev text-brand-gold ${finderOpen ? 'rotate-180' : ''}`} />
-               </span>
-            </button>
-
-            <div id={`${uid}-finder`} className="fx-finder-body" data-open={finderOpen}>
-               <div style={{ visibility: finderOpen ? 'visible' : 'hidden' }}>
-                  <div className="px-5 md:px-7 pb-6 pt-1 border-t border-brand-gold/20">
-                     <div className="grid gap-5 md:grid-cols-3 mt-5">
-                        {questions.map((q, qi) => (
-                           <div key={q.key} role="group" aria-label={q.label}>
-                              <p className="text-sm text-brand-cream mb-2.5">
-                                 <span className="font-serif italic text-brand-gold mr-2">{qi + 1}.</span>
-                                 {q.label}
-                              </p>
-                              <div className="flex flex-wrap gap-2">
-                                 {q.options.map(([value, label]) => {
-                                    const on = answers[q.key] === value;
-                                    return (
-                                       <button
-                                          key={value}
-                                          type="button"
-                                          aria-pressed={on}
-                                          onClick={() => answer(q.key, value as never)}
-                                          className={`min-h-[40px] px-4 rounded-full border text-sm font-bold transition-colors duration-200 ${FOCUS_DARK} ${on
-                                             ? 'bg-brand-gold border-brand-gold text-brand-dark'
-                                             : 'border-brand-gold/60 text-brand-cream hover:bg-brand-gold/15'}`}
-                                       >
-                                          {label}
-                                       </button>
-                                    );
-                                 })}
-                              </div>
-                           </div>
+         {finderOpen && (
+            <div id={`${uid}-finder`} className="mt-6 py-7 border-y border-brand-red/25 grid md:grid-cols-3 gap-7">
+               {questions.map((q) => (
+                  <div key={q.key} role="group" aria-label={q.label}>
+                     <p className="font-serif text-xl text-brand-red mb-3">{q.label}</p>
+                     <div className="flex flex-wrap gap-2">
+                        {q.options.map(([v, label]) => (
+                           <button key={v} type="button" aria-pressed={answers[q.key] === v} onClick={() => answer(q.key, v)} className={chip(answers[q.key] === v)}>{label}</button>
                         ))}
                      </div>
-
-                     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 min-h-[40px]">
-                        <p className="font-serif text-base text-brand-cream">
-                           {finderActive ? (matchCount > 0 ? t.matches(matchCount) : t.noMatches) : ''}
-                        </p>
-                        {finderActive && (
-                           <button
-                              type="button"
-                              onClick={resetFinder}
-                              className={`inline-flex items-center gap-2 min-h-[40px] px-4 rounded-full text-xs font-bold uppercase tracking-widest text-brand-gold border border-brand-gold/60 hover:bg-brand-gold hover:text-brand-dark transition-colors ${FOCUS_DARK}`}
-                           >
-                              <RotateCcw size={14} aria-hidden="true" /> {t.reset}
-                           </button>
-                        )}
-                     </div>
                   </div>
+               ))}
+               {finderActive && (
+                  <p className="md:col-span-3 flex flex-wrap gap-x-6">
+                     {matchCount > 0 ? t.matches(matchCount) : t.noMatches}
+                     <button type="button" onClick={resetFinder} className="link-line text-brand-red">{t.reset}</button>
+                  </p>
+               )}
+            </div>
+         )}
+
+         <p role="status" className="sr-only">{t.status(visible.length, t.shopShort[shop])}</p>
+
+         {cat === 'nosugar' && <p className="mt-8 max-w-[42em]">{t.askStore} {t.popupText}</p>}
+
+         <p className="mt-12 lg:mt-16 font-serif italic text-2xl lg:text-3xl text-brand-red max-w-[24em]">{t.dress}</p>
+
+         <div className="mt-10 lg:mt-12 grid grid-cols-[minmax(0,1fr)_6.5rem] sm:grid-cols-[minmax(0,1fr)_12rem] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-x-5 lg:gap-x-20">
+            <div ref={listRef} className="min-w-0 lg:pb-[26vh]">
+               {groups.map((g) => {
+                  // Only shorten the plain full list: a filter or a search shows everything it found
+                  const hiddenCount = cat === 'all' && !query.trim() && !finderActive && !opened.includes(g.key) && g.items.length > PHONE_LIMIT + 1 ? g.items.length - PHONE_LIMIT : 0;
+                  return (
+                  <div key={g.key} className="mb-14 lg:mb-20">
+                     <h3 className="text-lg text-brand-text/75 mb-3">{g.title}</h3>
+                     <ul>
+                        {g.items.map((f, i) => {
+                           const on = f.id === active.id;
+                           const worn = picked.includes(f.id);
+                           const dim = g.off || (finderActive && !isMatch(f));
+                           return (
+                              <li
+                                 key={f.id}
+                                 data-flavor={f.id}
+                                 onPointerMove={(e) => { if (e.pointerType === 'mouse' && !on) setActiveId(f.id); }}
+                                 onClick={() => setActiveId(f.id)}
+                                 className={`${hiddenCount && i >= PHONE_LIMIT ? 'hidden lg:grid' : 'grid'} border-t border-brand-red/20 py-4 lg:py-5 xl:grid-cols-[1.7fr_1fr] gap-x-8 gap-y-1 items-baseline`}
+                              >
+                                 <button
+                                    type="button"
+                                    aria-pressed={worn}
+                                    disabled={g.off || (full && !worn)}
+                                    onClick={() => toggle(f.id)}
+                                    className={`group text-left flex items-start justify-between gap-3 font-serif text-[1.6rem] sm:text-4xl lg:text-[2.6rem] leading-[1.1] tracking-[-0.01em] transition-colors duration-500 ${on || worn ? 'text-brand-red' : dim ? 'text-brand-text/55' : 'text-brand-text'}`}
+                                 >
+                                    <span className="min-w-0">{f.name}</span>
+                                    {!g.off && (
+                                       <span
+                                          aria-hidden="true"
+                                          className={`shrink-0 w-8 h-8 lg:w-10 lg:h-10 rounded-full border flex items-center justify-center transition-colors ${worn ? 'border-brand-red bg-brand-red text-brand-cream' : full ? 'border-brand-red/20 text-brand-red/30' : 'border-brand-red/40 text-brand-red group-hover:border-brand-red'}`}
+                                       >
+                                          {worn ? <Check size={17} /> : <Plus size={17} />}
+                                       </span>
+                                    )}
+                                 </button>
+                                 <span className={`text-[0.98rem] leading-snug ${dim && !on ? 'text-brand-text/75' : 'text-brand-text/90'}`}>
+                                    {f.desc[language]}
+                                    {f.tag === 'seasonal' && <span className="text-brand-red"> {t.seasonal}.</span>}
+                                    {f.kcal && <span className="block mt-1 text-brand-text/75">{t.kcal(f.kcal)}</span>}
+                                 </span>
+                              </li>
+                           );
+                        })}
+                     </ul>
+                     {hiddenCount > 0 && (
+                        <button type="button" onClick={() => setOpened((o) => [...o, g.key])} className="lg:hidden btn mt-3 border border-brand-red text-brand-red">{t.more(hiddenCount)}</button>
+                     )}
+                  </div>
+                  );
+               })}
+               {groups.length === 0 && (
+                  <div className="py-10">
+                     <p className="font-serif text-3xl text-brand-red">{t.emptyTitle}</p>
+                     <p className="mt-2 mb-6">{t.emptyText}</p>
+                     <button type="button" onClick={() => { setCat('all'); setQuery(''); setAnswers(NO_ANSWERS); }} className="btn bg-brand-red text-brand-cream hover:bg-brand-dark">{t.emptyReset}</button>
+                  </div>
+               )}
+            </div>
+
+            {/* She wears whatever you are looking at */}
+            <div>
+               <div className="sticky top-[34vh] lg:top-[calc(var(--banner-h,0px)+var(--nav-h)+3vh)] text-brand-red">
+                  <div ref={figureRef} className="origin-bottom">
+                     <Signora color={flavorColor(active.id, active.category)} layers={look.colors} drop className={`block w-[7.25rem] sm:w-48 lg:w-auto h-auto max-w-none lg:mx-auto ${looks.length ? 'lg:h-[min(36vh,30rem)]' : 'lg:h-[min(62vh,40rem)]'}`} />
+                  </div>
+                  {looks.length > 0 ? <div className="hidden lg:block mt-6"><LookPanel {...look} /></div> : (
+                  <div data-caption className="hidden lg:block text-center mt-12" aria-hidden="true">
+                     <p className="font-serif italic text-3xl">{active.name}</p>
+                     <p className="mt-1 text-brand-text/80">{whereText(active)}</p>
+                  </div>
+                  )}
                </div>
             </div>
          </div>
-
-         {/* ---------- Status (announced) ---------- */}
-         <p role="status" aria-live="polite" aria-atomic="true" className="mt-6 mb-3 text-xs font-bold uppercase tracking-widest text-brand-dark/70">
-            {t.status(visible.length, t.shopShort[shop])}
-            {finderActive && <span className="text-brand-berry"> · {t.matches(matchCount)}</span>}
-         </p>
-
-         {/* ---------- 4) Grid ---------- */}
-         <div role="tabpanel" id={panelId} aria-labelledby={tabId(shop)}>
-            {cat === 'nosugar' && (
-               <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-brand-gold/40 bg-brand-cream/60 px-4 py-3">
-                  <p className="text-sm text-brand-dark italic font-serif">{t.askStore}</p>
-                  <button
-                     ref={infoTriggerRef}
-                     type="button"
-                     aria-haspopup="dialog"
-                     onClick={() => setShowNoSugarInfo(true)}
-                     className={`inline-flex items-center gap-1.5 text-xs font-bold text-brand-berry underline underline-offset-4 decoration-brand-berry/40 hover:decoration-brand-berry rounded ${FOCUS}`}
-                  >
-                     <Info size={14} aria-hidden="true" /> {t.noSugarMore}
-                  </button>
-               </div>
-            )}
-
-            {cards.length === 0 ? (
-               <div className="text-center rounded-2xl border border-dashed border-brand-gold/60 bg-brand-cream/40 px-6 py-12">
-                  <div className="w-20 h-20 mx-auto mb-4 opacity-80"><FlavorArt id="" /></div>
-                  <p className="font-serif text-xl text-brand-dark mb-1">{t.emptyTitle}</p>
-                  <p className="text-sm text-brand-dark/75 mb-5">{t.emptyText}</p>
-                  <button
-                     type="button"
-                     onClick={resetAll}
-                     className={`min-h-[40px] px-5 rounded-full bg-brand-dark text-brand-gold text-xs font-bold uppercase tracking-widest hover:bg-brand-berry hover:text-brand-cream transition-colors ${FOCUS}`}
-                  >
-                     {t.emptyReset}
-                  </button>
-               </div>
-            ) : (
-               <ul key={gridKey} data-dir={dir} className="fx-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 list-none p-0 m-0">
-                  {cards.map(({ f, off }, i) => {
-                     const open = openId === f.id;
-                     // Unavailable flavours never match the finder: no highlight, not counted.
-                     const match = !off && finderActive && isMatch(f);
-                     const dim = !off && finderActive && !match;
-                     const shopsHere = SHOP_ORDER.filter((s) => f.shops.includes(s));
-                     return (
-                        <li
-                           key={f.id}
-                           data-open={open}
-                           data-off={off}
-                           style={{ '--i': Math.min(i, 14) } as React.CSSProperties}
-                           className={`fx-card fx-enter relative flex flex-col rounded-2xl border ${off
-                              ? 'bg-[#F3EDE2] border-brand-dark/15 shadow-none'
-                              : `bg-[#FFFDF9] shadow-[0_6px_20px_-14px_rgba(43,26,23,0.35)] ${match
-                                 ? 'border-brand-gold ring-2 ring-brand-gold ring-offset-2 ring-offset-white'
-                                 : 'border-brand-gold/40'}`} ${dim ? 'opacity-40 hover:opacity-100 focus-within:opacity-100' : ''}`}
-                        >
-                           {match && (
-                              <span className="absolute -top-2.5 left-3 z-10 rounded-full bg-brand-dark text-brand-gold text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow">
-                                 {t.forYou}
-                              </span>
-                           )}
-                           <button
-                              type="button"
-                              aria-expanded={open}
-                              aria-controls={`${uid}-more-${f.id}`}
-                              onClick={() => setOpenId(open ? null : f.id)}
-                              className={`fx-trigger flex-1 flex flex-col items-center text-center w-full rounded-2xl px-3 sm:px-5 pt-5 pb-3 ${FOCUS}`}
-                           >
-                              <span className="relative block mb-3">
-                                 <span className={`fx-art block w-24 h-24 sm:w-28 sm:h-28 ${off ? 'fx-off-art' : ''}`}>
-                                    <FlavorArt id={f.art ?? f.id} className="w-full h-full" />
-                                 </span>
-                                 {off && (
-                                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#FBF7F0] border border-brand-dark/25 px-2.5 py-0.5 font-serif italic text-[11px] leading-4 text-brand-dark/80">
-                                       {t.unavailable}
-                                    </span>
-                                 )}
-                                 {!off && f.tag === 'seasonal' && (
-                                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-cream border border-brand-gold px-2.5 py-0.5 font-serif italic text-[11px] leading-4 text-brand-dark shadow-[0_2px_6px_-3px_rgba(43,26,23,0.5)]">
-                                       <span className="w-1 h-1 rotate-45 bg-brand-gold shrink-0" aria-hidden="true" />
-                                       {t.seasonal}
-                                       <span className="w-1 h-1 rotate-45 bg-brand-gold shrink-0" aria-hidden="true" />
-                                    </span>
-                                 )}
-                              </span>
-                              <span className={`font-serif font-bold text-base sm:text-lg leading-snug ${off ? 'text-brand-dark/80' : 'text-brand-dark'}`}>{f.name}</span>
-                              <span className={`mt-1.5 mb-1 h-px w-6 ${off ? 'bg-brand-dark/25' : 'bg-brand-gold'}`} aria-hidden="true" />
-                              <span className={`mt-1 text-[13px] sm:text-sm leading-relaxed text-brand-text/85 ${open ? '' : 'fx-clamp'}`}>
-                                 {f.desc[language]}
-                              </span>
-                              <span className="mt-auto pt-2 flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-brand-dark/70">
-                                 <span className="sr-only sm:not-sr-only">{t.details}</span>
-                                 <ChevronDown size={14} aria-hidden="true" className={`fx-chev ${open ? 'rotate-180' : ''}`} />
-                              </span>
-                           </button>
-
-                           <div id={`${uid}-more-${f.id}`} className="fx-more" data-open={open}>
-                              <div style={{ visibility: open ? 'visible' : 'hidden' }}>
-                                 <dl className="mx-3 sm:mx-5 mb-4 pt-3 border-t border-brand-gold/40 text-center text-xs text-brand-dark space-y-1.5">
-                                    <div>
-                                       <dt className="sr-only">{t.catsLabel}</dt>
-                                       <dd className="font-serif italic text-brand-berry">{t.cats[f.category]}</dd>
-                                    </div>
-                                    {off && (
-                                       <div>
-                                          <dt className="font-bold uppercase tracking-widest text-[10px] text-brand-dark/70">{t.unavailable}</dt>
-                                          <dd>{t.shopShort[shop]}</dd>
-                                       </div>
-                                    )}
-                                    {shopsHere.length > 0 ? (
-                                       <div>
-                                          <dt className="font-bold uppercase tracking-widest text-[10px] text-brand-dark/70">{t.availableAt}</dt>
-                                          <dd>{shopsHere.map((s) => t.shopShort[s]).join(' · ')}</dd>
-                                       </div>
-                                    ) : !off && (
-                                       <div><dd className="italic">{t.askStore}</dd></div>
-                                    )}
-                                 </dl>
-                              </div>
-                           </div>
-                        </li>
-                     );
-                  })}
-               </ul>
-            )}
-         </div>
-
-         {/* ---------- No-sugar info popup (moved from MenuHighlights, same text) ---------- */}
-         {showNoSugarInfo && createPortal(
-            <div
-               className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
-               onClick={() => setShowNoSugarInfo(false)}
-            >
-               <div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby={`${uid}-ns-title`}
-                  aria-describedby={`${uid}-ns-text`}
-                  className="bg-white w-full max-w-md rounded-t-2xl md:rounded-2xl p-6 shadow-2xl relative animate-slide-up motion-reduce:animate-none"
-                  onClick={(e) => e.stopPropagation()}
-               >
-                  <button
-                     type="button"
-                     onClick={() => setShowNoSugarInfo(false)}
-                     aria-label={t.close}
-                     className={`absolute top-4 right-4 text-gray-500 hover:text-brand-dark transition-colors rounded-full ${FOCUS}`}
-                  >
-                     <X size={24} aria-hidden="true" />
-                  </button>
-                  <h4 id={`${uid}-ns-title`} className="font-serif text-xl font-bold text-brand-dark mb-3">No Sugar Gelato</h4>
-                  <p id={`${uid}-ns-text`} className="text-gray-600 text-sm leading-relaxed mb-6">{t.popupText}</p>
-                  <button
-                     ref={popupOkRef}
-                     type="button"
-                     onClick={() => setShowNoSugarInfo(false)}
-                     className={`w-full py-3 bg-brand-dark text-brand-gold font-bold rounded-lg uppercase tracking-widest text-sm hover:bg-gray-800 transition-colors ${FOCUS}`}
-                  >
-                     OK
-                  </button>
-               </div>
-            </div>,
-            document.body,
-         )}
+         <LookBar {...look} visible={inView} />
       </section>
    );
 };

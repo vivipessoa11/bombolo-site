@@ -25,13 +25,13 @@ const VotingBanner: React.FC<VotingBannerProps> = ({ language }) => {
         : { text: 'Vote Bombolo in the TOP 100 Food & Drink Awards!', cta: 'Vote now' };
 
     return (
-        <div className="fixed top-0 left-0 right-0 z-[60] h-11 bg-brand-dark text-brand-gold flex items-center justify-center gap-3 px-3">
+        <div className="fixed top-0 left-0 right-0 z-[60] h-11 bg-brand-red text-brand-cream flex items-center justify-center gap-3 px-3">
             <p className="text-[11px] sm:text-sm font-medium leading-tight text-center line-clamp-2">{t.text}</p>
             <a
                 href={VOTING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 px-3 py-1 bg-brand-gold text-brand-dark text-[10px] sm:text-xs font-bold uppercase tracking-widest rounded-full hover:bg-white transition-colors"
+                className="shrink-0 px-3 py-1 bg-brand-cream text-brand-red text-xs sm:text-sm font-medium rounded-full hover:bg-white transition-colors"
             >
                 {t.cta}
             </a>

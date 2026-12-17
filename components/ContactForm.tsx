@@ -36,20 +36,19 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
     email: language === 'GR' ? 'Email' : 'Email',
     message: language === 'GR' ? 'Μήνυμα' : 'Message',
     placeholderMsg: language === 'GR' ? 'Πώς μπορούμε να βοηθήσουμε;' : 'How can we help?',
-    send: language === 'GR' ? 'Αποστολη' : 'Send Message',
+    send: language === 'GR' ? 'Αποστολή' : 'Send Message',
   };
 
   const subjects = language === 'GR'
-    ? ['Ιδέα', 'Βελτιώσεις', 'Franchise', 'Συνεργασία', 'Άλλο']
-    : ['Idea', 'Improvements', 'Franchise', 'Partnership', 'Other'];
+    ? ['Εργασία', 'Franchise', 'Συνεργασία', 'Ιδέα', 'Άλλο']
+    : ['Job', 'Franchise', 'Partnership', 'Idea', 'Other'];
 
   // Lock body scroll when modal is open and set initial subject
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
-      if (initialSubject) {
-        setFormData(prev => ({ ...prev, subject: initialSubject }));
-      }
+      // Falls back to a subject in the current language if none was asked for
+      setFormData(prev => ({ ...prev, subject: initialSubject || (subjects.includes(prev.subject) ? prev.subject : subjects[2]) }));
       const handleEscape = (e: KeyboardEvent) => {
         if (e.key === 'Escape') onClose();
       };
@@ -61,7 +60,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
     } else {
       document.body.style.overflow = 'unset';
     }
-  }, [isOpen, initialSubject, onClose]);
+  }, [isOpen, initialSubject, onClose, language]);
 
   if (!isOpen) return null;
 
@@ -95,7 +94,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
       );
 
       setIsSubmitted(true);
-      setFormData({ name: '', email: '', phone: '', subject: subjects[3], message: '' });
+      setFormData({ name: '', email: '', phone: '', subject: subjects[2], message: '' });
 
       // Close after delay
       setTimeout(() => {
@@ -118,19 +117,18 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
         onClick={onClose}
       ></div>
 
-      <div className="relative bg-brand-cream w-full max-w-3xl rounded-xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute top-4 right-4 p-2 bg-white/50 hover:bg-white rounded-full transition-colors z-10"
-        >
-          <X size={24} className="text-brand-dark" />
-        </button>
+      <div className="relative bg-brand-cream w-full max-w-3xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+        {/* Stays in the corner while the form scrolls */}
+        <div className="sticky top-0 z-20 h-0 col-span-full flex justify-end">
+          <button type="button" onClick={onClose} aria-label={language === 'GR' ? 'Κλείσιμο' : 'Close'} className="shrink-0 m-2 w-12 h-12 flex items-center justify-center rounded-full bg-brand-cream text-brand-red">
+            <X size={24} />
+          </button>
+        </div>
 
         <div className="p-8 md:p-12">
           <div className="text-center mb-8">
-            <h2 className="text-brand-gold font-bold tracking-widest uppercase text-xs mb-2">{t.getIntouch}</h2>
-            <h3 className="font-serif text-3xl md:text-4xl text-brand-dark">{t.contactUs}</h3>
+            <h2 className="sr-only">{t.getIntouch}</h2>
+            <h3 className="font-serif text-3xl md:text-4xl text-brand-red">{t.contactUs}</h3>
             <p className="text-gray-600 mt-2 text-sm">info@bombologelato.com | +30 231 022 9398</p>
           </div>
 
@@ -155,7 +153,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
 
               {/* Subject Selection */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold uppercase tracking-widest text-gray-500">
+                <label className="block text-base text-brand-text">
                   {t.interested}
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -164,9 +162,9 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
                       key={subj}
                       type="button"
                       onClick={() => setFormData(prev => ({ ...prev, subject: subj }))}
-                      className={`px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 ${formData.subject === subj
-                        ? 'bg-brand-dark border-brand-dark text-white shadow-md'
-                        : 'bg-white border-gray-200 text-gray-500 hover:border-brand-gold hover:text-brand-gold'
+                      className={`px-4 py-2 rounded-full border text-base transition-all duration-200 ${formData.subject === subj
+                        ? 'bg-brand-red border-brand-red text-brand-cream'
+                        : 'border-brand-red/35 text-brand-red hover:border-brand-red'
                         }`}
                     >
                       {subj}
@@ -178,7 +176,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Name */}
                 <div className="space-y-1">
-                  <label htmlFor="name" className="block text-xs font-bold uppercase tracking-widest text-gray-500">
+                  <label htmlFor="name" className="block text-base text-brand-text">
                     {t.name}
                   </label>
                   <input
@@ -188,14 +186,14 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
                     required
                     value={formData.name}
                     onChange={handleChange}
-                    className="w-full border-b border-gray-300 bg-transparent py-2 px-1 focus:border-brand-gold focus:outline-none transition-colors placeholder-gray-300 font-serif"
+                    className="w-full border-b border-gray-300 bg-transparent py-2 px-1 focus:border-brand-red focus:outline-none transition-colors placeholder-gray-500 font-serif"
                     placeholder="Giovanni Rossi"
                   />
                 </div>
 
                 {/* Phone */}
                 <div className="space-y-1">
-                  <label htmlFor="phone" className="block text-xs font-bold uppercase tracking-widest text-gray-500">
+                  <label htmlFor="phone" className="block text-base text-brand-text">
                     {t.phone}
                   </label>
                   <input
@@ -204,7 +202,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    className="w-full border-b border-gray-300 bg-transparent py-2 px-1 focus:border-brand-gold focus:outline-none transition-colors placeholder-gray-300 font-serif"
+                    className="w-full border-b border-gray-300 bg-transparent py-2 px-1 focus:border-brand-red focus:outline-none transition-colors placeholder-gray-500 font-serif"
                     placeholder="+30 69..."
                   />
                 </div>
@@ -212,7 +210,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
 
               {/* Email */}
               <div className="space-y-1">
-                <label htmlFor="email" className="block text-xs font-bold uppercase tracking-widest text-gray-500">
+                <label htmlFor="email" className="block text-base text-brand-text">
                   {t.email}
                 </label>
                 <input
@@ -222,14 +220,14 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full border-b border-gray-300 bg-transparent py-2 px-1 focus:border-brand-gold focus:outline-none transition-colors placeholder-gray-300 font-serif"
+                  className="w-full border-b border-gray-300 bg-transparent py-2 px-1 focus:border-brand-red focus:outline-none transition-colors placeholder-gray-500 font-serif"
                   placeholder="giovanni@example.com"
                 />
               </div>
 
               {/* Message */}
               <div className="space-y-1">
-                <label htmlFor="message" className="block text-xs font-bold uppercase tracking-widest text-gray-500">
+                <label htmlFor="message" className="block text-base text-brand-text">
                   {t.message}
                 </label>
                 <textarea
@@ -239,7 +237,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
                   rows={3}
                   value={formData.message}
                   onChange={handleChange}
-                  className="w-full border border-gray-200 bg-white rounded-sm py-2 px-3 focus:border-brand-gold focus:outline-none transition-all placeholder-gray-300 resize-none"
+                  className="w-full border border-gray-200 bg-white rounded-sm py-2 px-3 focus:border-brand-red focus:outline-none transition-all placeholder-gray-500 resize-none"
                   placeholder={t.placeholderMsg}
                 />
               </div>
@@ -248,7 +246,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ isOpen, onClose, language, in
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="px-8 py-3 bg-brand-dark text-white font-bold tracking-widest uppercase hover:bg-brand-gold transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  className="btn bg-brand-red text-brand-cream hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                 >
                   {isLoading ? (
                     <>

@@ -37,7 +37,7 @@
  *                             θα εμφανιστεί κανένα badge (δεν μαντεύουμε).
  *
  *    photo            Διαδρομή φωτογραφίας ή null. ΣΗΜ.: ο εξερευνητής γεύσεων δείχνει πλέον
- *                     εικονογραφήσεις (components/FlavorArt.tsx, με βάση το id) και ΔΕΝ
+ *                     τη σινιόρα του λογότυπου με το χρώμα της γεύσης (src/data/flavorColors.ts) και ΔΕΝ
  *                     χρησιμοποιεί το πεδίο photo· μένει στον τύπο για μελλοντική χρήση.
  *                       photo: '/flavors/pistacchio.webp' -> εμφανίζεται η φωτογραφία
  *                       photo: null                         -> εμφανίζεται ουδέτερο εικονίδιο
@@ -45,7 +45,7 @@
  *    desc             Περιγραφή { GR: '...', EN: '...' }.
  *
  *    tag              Προαιρετικό. tag: 'seasonal' = εποχιακή (χριστουγεννιάτικη) γεύση·
- *                     εμφανίζεται η ένδειξη «Χριστουγεννιάτικο» στην κάρτα. Όταν τελειώσει
+ *                     εμφανίζεται η ένδειξη «Χριστουγεννιάτικη» στην κάρτα. Όταν τελειώσει
  *                     η εποχή, αφαιρέστε το 'M'/'F' από το shops (ή σβήστε τη γραμμή).
  *
  *  ΠΡΟΣΘΗΚΗ ΦΩΤΟΓΡΑΦΙΑΣ (2 βήματα)
@@ -125,10 +125,10 @@ export interface Flavor {
    unavailable?: ShopCode[];
    shopsConfirmed: boolean;
    photo: string | null;
-   /** Προαιρετικό: id εικονογράφησης (components/FlavorArt.tsx) αν διαφέρει από το id της γεύσης. */
-   art?: string;
-   /** Προαιρετικό: 'seasonal' = εποχιακή (χριστουγεννιάτικη) γεύση — ένδειξη «Χριστουγεννιάτικο» στην κάρτα. */
+   /** Προαιρετικό: 'seasonal' = εποχιακή (χριστουγεννιάτικη) γεύση — ένδειξη «Χριστουγεννιάτικη» στην κάρτα. */
    tag?: 'seasonal';
+   /** Προαιρετικό: θερμίδες ανά 100 g (κατά προσέγγιση). Εμφανίζεται μόνο αν συμπληρωθεί. */
+   kcal?: number;
    desc: { GR: string; EN: string };
 }
 
@@ -159,7 +159,7 @@ export const flavorData: Record<FlavorCategory, Flavor[]> = {
       { id: 'kaimaki', name: 'Kaimaki', shops: [], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα με σαλέπι και άρωμα μαστίχας.', EN: 'Cream with salepi and mastic aroma.' } },
       { id: 'fior-di-latte', name: 'Fior di Latte', shops: ['M'], shopsConfirmed: true, photo: null,
-        desc: { GR: 'Βελούδινη λευκή κρέμα από ανθόγαλα, στην πιο καθαρή της γεύση.', EN: 'Velvety white milk-cream gelato, in its purest taste.' } },
+        desc: { GR: 'Βελούδινη λευκή κρέμα, στην πιο καθαρή γεύση της.', EN: 'Velvety white gelato, in its purest taste.' } },
       { id: 'malaga', name: 'Malaga', shops: ['M'], shopsConfirmed: true, photo: null,
         desc: { GR: 'Κρέμα με Ρούμι και σταφίδες.', EN: 'Cream with Rum and raisins.' } },
       { id: 'crema-di-nona', name: 'Crema di Nonna', shops: ['M'], shopsConfirmed: true, photo: null,
@@ -231,7 +231,7 @@ export const flavorData: Record<FlavorCategory, Flavor[]> = {
       { id: 'cioccolato-0', name: 'Cioccolato 0%', shops: [], shopsConfirmed: false, photo: null,
         desc: { GR: 'Σοκολάτα χωρίς ζάχαρη.', EN: 'Chocolate, no added sugar.' } },
       { id: 'fior-di-latte-0', name: 'Fior di Latte 0%', shops: [], shopsConfirmed: false, photo: null,
-        desc: { GR: 'ΑΝΘΟΓΑΛΑ χωρίς ζάχαρη.', EN: 'Fior di Latte, no added sugar.' } },
+        desc: { GR: 'Fior di Latte χωρίς προσθήκη ζάχαρης.', EN: 'Fior di Latte, no added sugar.' } },
       { id: 'fragola-0', name: 'Fragola 0%', shops: [], shopsConfirmed: false, photo: null,
         desc: { GR: 'Φράουλα χωρίς ζάχαρη.', EN: 'Strawberry, no added sugar.' } },
    ],

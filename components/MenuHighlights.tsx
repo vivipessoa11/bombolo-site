@@ -1,470 +1,180 @@
-import React, { useState } from 'react';
-import { IceCream, Coffee, Cake, UtensilsCrossed, Star, Box, Snowflake, Flame, Cloud, Heart, Droplet } from 'lucide-react';
+import React from 'react';
 import { Language } from '../App';
-import { Reveal } from './Reveal';
-import caffeAffogato from '../src/assets/CAFFE AFFOGATO.webp';
-import waffleImage from '../src/assets/waffle.webp';
-import bitterImage from '../src/assets/bitter.webp';
 import FlavorExplorer from './FlavorExplorer';
+import waffle from '../src/assets/waffle.webp';
+import waffleSm from '../src/assets/waffle-sm.webp';
+import affogato from '../src/assets/CAFFE AFFOGATO.webp';
+import affogatoSm from '../src/assets/caffe-affogato-sm.webp';
+import snickers from '../src/assets/snickers.webp';
+import tiramisuCake from '../src/assets/tiramisu-cake.webp';
+import cones from '../src/assets/conegelato2.webp';
 
-type Category = 'gelato' | 'waffles' | 'coffee' | 'sweets';
+const COPY = {
+   GR: {
+      photos: ['Λεκάνη gelato Snickers με σοκολάτα και φιστίκια', 'Τούρτα παγωτό tiramisu με κακάο και σαβουαγιάρ'],
+      captions: ['Snickers', 'Τούρτα tiramisu'],
+      serveTitle: 'Πώς το θέλετε;',
+      cone: 'Χωνάκι', coneText: 'Με 1, 2 ή 3 μπάλες. Και Special χωνάκι.',
+      cup: 'Κυπελλάκι', upTo: (n: number) => `έως ${n} γεύσεις`,
+      home: 'Για το σπίτι', homeText: 'Με όποιες γεύσεις διαλέξετε, και έξτρα topping.',
+      waffleTitle: 'Η βάφλα της κυρίας Claudine',
+      waffle: [
+         'Η κυρία Claudine από τη Λιέγη κληρονόμησε τη συνταγή από τη μαμά της, τη Mercotte. Μας την εμπιστεύτηκε μόνο όταν βεβαιώθηκε ότι θα τη σεβαστούμε.',
+         'Τραγανή απ’ έξω, αφράτη μέσα. Εμείς προσθέτουμε φρέσκο γάλα, βούτυρο, αυγά, βελγική πραλίνα και γαλλική σοκολάτα.',
+      ],
+      waffleAdd: 'Προσθέστε 1, 2 ή 3 μπάλες gelato, σε όποια γεύση θέλετε.',
+      waffleAlt: 'Βελγική βάφλα με gelato και σοκολάτα',
+      coffeeTitle: 'Καφές, ο ιταλικός τρόπος',
+      coffeeText: 'Κόκκοι από τις Άνδεις της Κολομβίας και το Espírito Santo της Βραζιλίας, σε ένα ιταλικό χαρμάνι. Με μια μπάλα gelato γίνεται affogato.',
+      coffeeAlt: 'Affogato: espresso πάνω σε gelato βανίλια',
+      sweetsTitle: 'Γλυκά',
+      conesAlt: 'Χωνάκια gelato με φιστίκια, σοκολάτα και μπισκότο Bombolo',
+      sweets: [
+         ['Profiterole', 'Αφράτα σου με κρέμα ή gelato, και απαλή σάλτσα σοκολάτας Λατινικής Αμερικής.'],
+         ['Gelato Chicago', 'Gelato σοκολάτα με σάλτσα προφιτερόλ και σαντιγί.'],
+         ['Tiramisu', 'Φρέσκο, με πλούσιο μασκαρπόνε και λικέρ αμαρέτο.'],
+         ['Zuppa Inglese', 'Παντεσπάνι εμποτισμένο σε λικέρ Alkermes, με σοκολάτα από πάνω.'],
+      ],
+      coffees: ['Espresso', 'Cappuccino', 'Espresso Freddo', 'Latte', 'Mocca', 'Ελληνικός', 'Φραπέ', 'Ζεστή σοκολάτα'],
+   },
+   EN: {
+      photos: ['A tray of Snickers gelato with chocolate and peanuts', 'Tiramisu ice cream cake with cocoa and savoiardi'],
+      captions: ['Snickers', 'Tiramisu cake'],
+      serveTitle: 'How would you like it?',
+      cone: 'Cone', coneText: 'With 1, 2 or 3 scoops. Or a Special cone.',
+      cup: 'Cup', upTo: (n: number) => `up to ${n} flavours`,
+      home: 'To take home', homeText: 'Any flavours you choose, with extra topping.',
+      waffleTitle: 'Madame Claudine’s waffle',
+      waffle: [
+         'Madame Claudine of Liège inherited the recipe from her mother, Mercotte. She trusted us with it only once she was sure we would respect it.',
+         'Crisp outside, airy inside. We add fresh milk, butter, eggs, Belgian praline and French chocolate.',
+      ],
+      waffleAdd: 'Add 1, 2 or 3 scoops of gelato, in any flavour.',
+      waffleAlt: 'Belgian waffle with gelato and chocolate',
+      coffeeTitle: 'Coffee, the Italian way',
+      coffeeText: 'Beans from the Colombian Andes and Espírito Santo in Brazil, in an Italian blend. Add a scoop of gelato and it becomes an affogato.',
+      coffeeAlt: 'Affogato: espresso poured over vanilla gelato',
+      sweetsTitle: 'Desserts',
+      conesAlt: 'Gelato cones with nuts, chocolate and a Bombolo biscuit',
+      sweets: [
+         ['Profiterole', 'Airy choux filled with cream or gelato, with a sauce of Latin American chocolate.'],
+         ['Gelato Chicago', 'Chocolate gelato with profiterole sauce and whipped cream.'],
+         ['Tiramisu', 'Fresh, with rich mascarpone and amaretto.'],
+         ['Zuppa Inglese', 'Sponge soaked in Alkermes liqueur, topped with chocolate.'],
+      ],
+      coffees: ['Espresso', 'Cappuccino', 'Espresso Freddo', 'Latte', 'Mocca', 'Greek coffee', 'Frappé', 'Hot chocolate'],
+   },
+};
 
-interface MenuHighlightsProps {
-   language: Language;
-}
+/** A tub drawn to scale: volume grows with weight, so height grows with its cube root. */
+const Tub: React.FC<{ label: string; note?: string; scale: number; filled?: boolean }> = ({ label, note, scale, filled }) => (
+   <li className="flex flex-col items-center text-center min-w-0 w-full">
+      <svg viewBox="0 0 60 66" style={{ width: `${scale * 100}%`, maxWidth: `${scale * 5}rem` }} className="h-auto text-brand-red" aria-hidden="true">
+         <path d="M6 18H54L48 64H12Z" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.4 / scale} strokeLinejoin="round" />
+         <path d="M3 18C4 8 16 9 20 5C26 -1 40 2 43 7C50 8 56 11 57 18Z" fill={filled ? 'none' : 'currentColor'} stroke="currentColor" strokeWidth={1.4 / scale} strokeLinejoin="round" />
+      </svg>
+      <span className="mt-3 font-serif text-xl text-brand-red">{label}</span>
+      {note && <span className="text-sm leading-tight">{note}</span>}
+   </li>
+);
 
-const MenuHighlights: React.FC<MenuHighlightsProps> = ({ language }) => {
-   const [activeCategory, setActiveCategory] = useState<Category>('gelato');
-
-   // Translation Helper
-   const t = {
-      heading: language === 'GR' ? 'Ταξίδι Αισθήσεων' : 'Sensory Journey',
-      title: language === 'GR' ? 'Το Μενού μας' : 'Our Menu',
-      subtitle: language === 'GR' ? 'Επιλέξτε μια κατηγορία για να εξερευνήσετε την καθημερινή μας παραγωγή.' : 'Select a category to explore our daily artisanal production.',
-      gelato: language === 'GR' ? 'Χειροποίητο Gelato' : 'Gelato Artesanal',
-      gelatoDesc: language === 'GR' ? 'Καθημερινή παραγωγή, Αυθεντικές γεύσεις & Vegan Sorbet.' : 'Daily prepared, Authentic Italian flavors & Vegan Sorbets.',
-      waffles: language === 'GR' ? 'Βελγικές Βάφλες' : 'Belgian Waffles',
-      wafflesDesc: language === 'GR' ? 'Αυθεντική συνταγή της γιαγιάς. Τραγανές & αφράτες.' : 'Authentic grandma\'s recipe. Crunchy & fluffy.',
-      coffee: language === 'GR' ? 'Καφετέρια' : 'Cafeteria',
-      coffeeDesc: language === 'GR' ? 'Η τέλεια συνοδεία για την εμπειρία του gelato.' : 'The perfect companion for the gelato experience.',
-      sweets: language === 'GR' ? 'Γλυκά & Επιδόρπια' : 'Sweets & Desserts',
-      sweetsDesc: language === 'GR' ? 'Προφιτερόλ, Σικάγο, Τιραμισού & Τούρτες.' : 'Profiteroles, Chicago, Tiramisu & Cakes.',
-
-      // Gelato Section
-      dailyFresh: language === 'GR' ? 'Καθημερινή Φρεσκάδα' : 'Daily Freshness',
-      serviceOptions: language === 'GR' ? 'Επιλογές Σερβιρίσματος' : 'Service Options',
-      cones: language === 'GR' ? 'Χωνάκια' : 'Cones',
-      conesDesc: language === 'GR' ? 'Κλασικές και Special επιλογές.' : 'Standard and Special options.',
-      cups: language === 'GR' ? 'Κυπελλάκια' : 'Cups',
-      cupsDesc: language === 'GR' ? 'Απολαύστε το gelato σας σε κυπελλάκι.' : 'Enjoy your gelato in a cup.',
-      togo: language === 'GR' ? 'Οικογενειακές Συσκευασίες' : 'Gelato To Go',
-      togoDesc: language === 'GR' ? 'Για το σπίτι.' : 'Family Packs.',
-      extraTopping: language === 'GR' ? '+ Διαθέσιμο Έξτρα Topping' : '+ Extra Topping Available',
-
-      // Flavors limits
-      upTo2: language === 'GR' ? 'έως 2 γεύσεις' : 'Up to 2 flavors',
-      upTo3: language === 'GR' ? 'έως 3 γεύσεις' : 'Up to 3 flavors',
-      upTo4: language === 'GR' ? 'έως 4 γεύσεις' : 'Up to 4 flavors',
-
-      // Waffle Section
-      heritage: language === 'GR' ? 'Βελγική Κληρονομιά' : 'Belgian Heritage',
-      grandma: language === 'GR' ? 'Συνταγή της Γιαγιάς' : 'Grandma\'s Recipe',
-      grandmaDesc: language === 'GR' ? '"Η κυρία Claudine από την Λιέγη, αφού βεβαιώθηκε πως θα σεβαστούμε την παραδοσιακή μυστική της συνταγή που είχε κληρονομήσει από την μαμά της Mercotte για την πιο τραγανή, αφράτη, ευωδιαστή και νόστιμη Βέλγικη βάφλα μας την εμπιστεύτηκε !!! Εμείς απλά προσθέτουμε στο μυστικό της, φρέσκο γάλα, βούτυρο, αυγά, τις νοστιμότερες Βελγικές πραλίνες και Γαλλικές σοκολάτες την αγάπη μας και την φροντίδα για να δικαιώσουμε την κυρία Claudine και να έχουμε το τελειότερο αποτέλεσμα!!!"' : '"Our waffles are made using an authentic Belgian recipe. Crunchy on the outside, impossibly fluffy on the inside."',
-      create: language === 'GR' ? 'Φτιάξτε τη Βάφλα σας' : 'Create Your Waffle',
-      base: language === 'GR' ? 'Η Βάση' : 'The Base',
-      baseDesc: language === 'GR' ? 'Αυθεντική Βελγική Βάφλα με πλούσια Πραλίνα.' : 'Authentic Belgian Waffle with rich Praline.',
-      addGelato: language === 'GR' ? 'Προσθήκη Gelato' : 'Add Gelato',
-      addGelatoDesc: language === 'GR' ? 'Συνδυάστε με οποιαδήποτε γεύση.' : 'Combine with any flavor.',
-
-      // Coffee Section
-      coffeeColl: language === 'GR' ? 'Η Συλλογή Καφέ' : 'The Coffee Collection',
-      tip: language === 'GR' ? 'Συμβουλή: Προσθέστε +1 μπάλα Gelato' : 'Tip: Add +1 Scoop of Gelato',
-
-      // Sweets Section
-      desserts: language === 'GR' ? 'Επιδόρπια & Συνδυασμοί' : 'Desserts & Combinations',
-   };
-
-   const coffees = [
-      { name: 'Cappuccino', icon: Cloud, desc: language === 'GR' ? 'Espresso, αφρόγαλα και γάλα στον ατμό.' : 'Espresso coffee, steamed milk and milk foam.' },
-      { name: 'Mocca', icon: Droplet, desc: language === 'GR' ? 'Κρέμα με καφέ Espresso και Nescafe.' : 'Cream with Espresso Coffee and Nescafe.' },
-      { name: 'Espresso', icon: Coffee, desc: language === 'GR' ? 'Ο κλασικός ιταλικός καφές.' : 'The classic Italian coffee drink.' },
-      { name: 'Espresso Freddo', icon: Snowflake, desc: language === 'GR' ? 'Παγωμένος Espresso.' : 'Iced Espresso.' },
-      { name: 'Latte', icon: Droplet, desc: language === 'GR' ? 'Espresso με πολύ γάλα στον ατμό.' : 'Espresso with plenty of steamed milk.' },
-      { name: 'Frappe', icon: Snowflake, desc: language === 'GR' ? 'Χτυπημένος στιγμιαίος καφές με πάγο.' : 'Iced instant coffee whipped.' },
-      { name: 'Greek Coffee', icon: Flame, desc: language === 'GR' ? 'Παραδοσιακός αφιλτράριστος καφές.' : 'Traditional unfiltered coffee.' },
-      { name: 'Cioccolato', icon: Heart, desc: language === 'GR' ? 'Ζεστή Σοκολάτα.' : 'Hot Chocolate.' },
-   ];
-
+const MenuHighlights: React.FC<{ language: Language; onOpenDelivery: () => void }> = ({ language, onOpenDelivery }) => {
+   const t = COPY[language];
    return (
-      <div className="py-12 md:py-24 bg-brand-cream relative min-h-screen" id="menu-content">
-         <div className="container mx-auto px-4 md:px-12">
-            <div className="text-center mb-12 md:mb-16">
-               <Reveal width="100%">
-                  <span className="text-brand-gold font-bold tracking-widest uppercase text-sm mb-3 text-center block">{t.heading}</span>
-               </Reveal>
-               <Reveal width="100%" delay={200}>
-                  <h2 className="font-serif text-4xl md:text-6xl text-brand-dark text-center">{t.title}</h2>
-               </Reveal>
-               <Reveal width="100%" delay={400}>
-                  <p className="mt-4 text-gray-600 max-w-2xl mx-auto italic font-serif text-lg text-center">
-                     {t.subtitle}
-                  </p>
-               </Reveal>
-            </div>
+      <div className="bg-brand-cream text-brand-text">
+         <div className="wrap pb-16 lg:pb-0">
+            <FlavorExplorer language={language} onOpenDelivery={onOpenDelivery} />
+         </div>
 
-            {/* INTERACTIVE CATEGORY BOXES */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-16">
+         {/* Two close-ups */}
+         <div className="wrap pb-24 lg:pb-40 grid grid-cols-[1.5fr_1fr] gap-4 lg:gap-16 items-end">
+            {[snickers, tiramisuCake].map((src, i) => (
+               <figure key={src}>
+                  <div className={`overflow-hidden ${i ? 'aspect-[3/4]' : 'aspect-[4/5] lg:aspect-[1/1]'}`}>
+                     <img src={src} alt={t.photos[i]} loading="lazy" className="drift w-full h-full object-cover object-[50%_60%]" />
+                  </div>
+                  <figcaption className="mt-3 font-serif italic text-xl lg:text-3xl text-brand-red">{t.captions[i]}</figcaption>
+               </figure>
+            ))}
+         </div>
 
-               {/* Box 1: Gelato */}
-               <Reveal width="100%" delay={100} className="h-full">
-                  <button
-                     onClick={() => setActiveCategory('gelato')}
-                     className={`relative p-6 md:p-8 rounded-lg text-left transition-all duration-300 group overflow-hidden border-2 w-full h-full ${activeCategory === 'gelato'
-                        ? 'bg-brand-dark border-brand-dark text-brand-cream shadow-2xl scale-105 z-10'
-                        : 'bg-white border-transparent hover:border-brand-pistachio text-brand-dark hover:shadow-xl'
-                        }`}
-                  >
-                     <div className="flex items-center justify-between mb-4">
-                        <IceCream size={32} strokeWidth={1.5} className={activeCategory === 'gelato' ? 'text-brand-gold' : 'text-brand-pistachio'} />
-                     </div>
-                     <h4 className="font-serif text-xl md:text-2xl font-bold mb-2">{t.gelato}</h4>
-                     <p className={`text-xs md:text-sm leading-relaxed ${activeCategory === 'gelato' ? 'text-white/70' : 'text-gray-500'}`}>
-                        {t.gelatoDesc}
-                     </p>
-                  </button>
-               </Reveal>
-
-               {/* Box 2: Waffles (Premium) */}
-               <Reveal width="100%" delay={200} className="h-full">
-                  <button
-                     onClick={() => setActiveCategory('waffles')}
-                     className={`relative p-6 md:p-8 rounded-lg text-left transition-all duration-300 group overflow-hidden border-2 w-full h-full ${activeCategory === 'waffles'
-                        ? 'bg-brand-dark border-brand-dark text-brand-cream shadow-2xl scale-105 z-10'
-                        : 'bg-white border-transparent hover:border-brand-gold text-brand-dark hover:shadow-xl'
-                        }`}
-                  >
-                     <div className="flex items-center justify-between mb-4">
-                        <UtensilsCrossed size={32} strokeWidth={1.5} className={activeCategory === 'waffles' ? 'text-brand-gold' : 'text-brand-dark'} />
-                        <div className="bg-brand-gold text-brand-dark text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Premium</div>
-                     </div>
-                     <h4 className="font-serif text-xl md:text-2xl font-bold mb-2">{t.waffles}</h4>
-                     <p className={`text-xs md:text-sm leading-relaxed ${activeCategory === 'waffles' ? 'text-white/70' : 'text-gray-500'}`}>
-                        {t.wafflesDesc}
-                     </p>
-                  </button>
-               </Reveal>
-
-               {/* Box 3: Cafeteria */}
-               <Reveal width="100%" delay={300} className="h-full">
-                  <button
-                     onClick={() => setActiveCategory('coffee')}
-                     className={`relative p-6 md:p-8 rounded-lg text-left transition-all duration-300 group overflow-hidden border-2 w-full h-full ${activeCategory === 'coffee'
-                        ? 'bg-brand-dark border-brand-dark text-brand-cream shadow-2xl scale-105 z-10'
-                        : 'bg-white border-transparent hover:border-brand-dark text-brand-dark hover:shadow-xl'
-                        }`}
-                  >
-                     <div className="flex items-center justify-between mb-4">
-                        <Coffee size={32} strokeWidth={1.5} className={activeCategory === 'coffee' ? 'text-brand-gold' : 'text-brand-dark'} />
-                     </div>
-                     <h4 className="font-serif text-xl md:text-2xl font-bold mb-2">{t.coffee}</h4>
-                     <p className={`text-xs md:text-sm leading-relaxed ${activeCategory === 'coffee' ? 'text-white/70' : 'text-gray-500'}`}>
-                        {t.coffeeDesc}
-                     </p>
-                  </button>
-               </Reveal>
-
-               {/* Box 4: Sweets */}
-               <Reveal width="100%" delay={400} className="h-full">
-                  <button
-                     onClick={() => setActiveCategory('sweets')}
-                     className={`relative p-6 md:p-8 rounded-lg text-left transition-all duration-300 group overflow-hidden border-2 w-full h-full ${activeCategory === 'sweets'
-                        ? 'bg-brand-dark border-brand-dark text-brand-cream shadow-2xl scale-105 z-10'
-                        : 'bg-white border-transparent hover:border-brand-berry text-brand-dark hover:shadow-xl'
-                        }`}
-                  >
-                     <div className="flex items-center justify-between mb-4">
-                        <Cake size={32} strokeWidth={1.5} className={activeCategory === 'sweets' ? 'text-brand-gold' : 'text-brand-dark'} />
-                     </div>
-                     <h4 className="font-serif text-xl md:text-2xl font-bold mb-2">{t.sweets}</h4>
-                     <p className={`text-xs md:text-sm leading-relaxed ${activeCategory === 'sweets' ? 'text-white/70' : 'text-gray-500'}`}>
-                        {t.sweetsDesc}
-                     </p>
-                  </button>
-               </Reveal>
-
-            </div>
-
-            {/* CONTENT DISPLAY AREA */}
-            <Reveal width="100%" delay={600}>
-               <div className="bg-white rounded-xl shadow-2xl min-h-[400px] md:min-h-[600px] transition-all duration-500 animate-fade-in overflow-hidden border-t-4 border-brand-gold">
-
-                  {/* ================= GELATO CONTENT ================= */}
-                  {activeCategory === 'gelato' && (
-                     <div>
-                        {/* Header Image */}
-                        <div className="h-48 md:h-64 w-full relative">
-                           <img
-                              src={bitterImage}
-                              alt="Artisan Gelato Scoops"
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                           />
-                           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                              <h3 className="font-serif text-4xl md:text-5xl text-white drop-shadow-lg">{t.dailyFresh}</h3>
-                           </div>
-                        </div>
-
-                        <div className="p-6 md:p-12">
-
-                           {/* FLAVOR EXPLORER -> components/FlavorExplorer.tsx */}
-                           <FlavorExplorer language={language} />
-
-                           {/* Section A: Service Options (INFOGRAPHIC STYLE) */}
-                           <div className="bg-brand-cream/50 rounded-xl p-8 border border-brand-gold/20 mb-16 shadow-inner">
-                              <h3 className="font-serif text-3xl text-brand-dark mb-12 text-center border-b border-brand-gold/20 pb-4 inline-block w-full">{t.serviceOptions}</h3>
-
-                              <div className="flex md:grid md:grid-cols-3 gap-6 md:gap-12 overflow-x-auto snap-x snap-mandatory pb-6 md:pb-0 scrollbar-hide">
-                                 {/* Vertical Dividers for Desktop */}
-                                 <div className="hidden md:block absolute top-4 bottom-4 left-1/3 w-px bg-brand-dark/10"></div>
-                                 <div className="hidden md:block absolute top-4 bottom-4 right-1/3 w-px bg-brand-dark/10"></div>
-
-                                 {/* Column 1: Cones */}
-                                 <div className="flex-none w-[85%] md:w-auto snap-center flex flex-col items-center text-center">
-                                    <div className="w-20 h-20 bg-brand-dark text-brand-gold rounded-full flex items-center justify-center mb-6 shadow-xl border-4 border-white">
-                                       <IceCream size={36} strokeWidth={1.5} />
-                                    </div>
-                                    <h4 className="font-bold text-xl mb-3 text-brand-dark uppercase tracking-widest">{t.cones}</h4>
-                                    <div className="h-1 w-8 bg-brand-gold rounded-full mb-6"></div>
-                                    <ul className="space-y-4 w-full max-w-xs mx-auto">
-                                       <li className="flex flex-col items-center p-3 bg-white rounded shadow-sm border border-brand-dark/5">
-                                          <span className="font-serif font-bold text-brand-dark text-lg">Gelato Cone</span>
-                                          <span className="text-xs text-gray-500 uppercase tracking-wide">1, 2, 3 scoops</span>
-                                       </li>
-                                       <li className="flex flex-col items-center p-3 bg-white rounded shadow-sm border border-brand-pistachio/20">
-                                          <span className="font-serif font-bold text-brand-pistachio text-lg">Special Cone</span>
-                                       </li>
-                                    </ul>
-                                 </div>
-
-                                 {/* Column 2: Cups */}
-                                 <div className="flex-none w-[85%] md:w-auto snap-center flex flex-col items-center text-center">
-                                    <div className="w-20 h-20 bg-brand-dark text-brand-gold rounded-full flex items-center justify-center mb-6 shadow-xl border-4 border-white">
-                                       <Box size={36} strokeWidth={1.5} />
-                                    </div>
-                                    <h4 className="font-bold text-xl mb-3 text-brand-dark uppercase tracking-widest">{t.cups}</h4>
-                                    <div className="h-1 w-8 bg-brand-gold rounded-full mb-6"></div>
-
-                                    <div className="space-y-3 w-full max-w-xs mx-auto">
-                                       <div className="flex items-center justify-between p-3 bg-white rounded shadow-sm border-l-4 border-brand-dark/20">
-                                          <span className="font-serif font-bold text-brand-dark">Small</span>
-                                          <span className="text-xs font-bold text-brand-pistachio uppercase">{t.upTo2}</span>
-                                       </div>
-                                       <div className="flex items-center justify-between p-3 bg-white rounded shadow-sm border-l-4 border-brand-dark/40">
-                                          <span className="font-serif font-bold text-brand-dark">Medium</span>
-                                          <span className="text-xs font-bold text-brand-pistachio uppercase">{t.upTo3}</span>
-                                       </div>
-                                       <div className="flex items-center justify-between p-3 bg-white rounded shadow-sm border-l-4 border-brand-dark/60">
-                                          <span className="font-serif font-bold text-brand-dark">Large</span>
-                                          <span className="text-xs font-bold text-brand-pistachio uppercase">{t.upTo4}</span>
-                                       </div>
-                                       <div className="flex items-center justify-between p-3 bg-white rounded shadow-sm border-l-4 border-brand-gold">
-                                          <span className="font-serif font-bold text-brand-gold">XLarge</span>
-                                          <span className="text-xs font-bold text-brand-pistachio uppercase">{t.upTo4}</span>
-                                       </div>
-                                    </div>
-                                 </div>
-
-                                 {/* Column 3: To Go */}
-                                 <div className="flex-none w-[85%] md:w-auto snap-center flex flex-col items-center text-center">
-                                    <div className="w-20 h-20 bg-brand-dark text-brand-gold rounded-full flex items-center justify-center mb-6 shadow-xl border-4 border-white">
-                                       <Box size={36} strokeWidth={1.5} />
-                                    </div>
-                                    <h4 className="font-bold text-xl mb-3 text-brand-dark uppercase tracking-widest">{t.togo}</h4>
-                                    <div className="h-1 w-8 bg-brand-gold rounded-full mb-6"></div>
-
-                                    <div className="grid grid-cols-2 gap-3 w-full max-w-xs mx-auto mb-4">
-                                       <span className="py-2 bg-white border border-brand-dark/10 rounded font-serif font-bold text-brand-dark">350g</span>
-                                       <span className="py-2 bg-white border border-brand-dark/10 rounded font-serif font-bold text-brand-dark">500g</span>
-                                       <span className="py-2 bg-white border border-brand-dark/10 rounded font-serif font-bold text-brand-dark">750g</span>
-                                       <span className="py-2 bg-white border border-brand-dark/10 rounded font-serif font-bold text-brand-dark">1kg</span>
-                                       <span className="col-span-2 py-2 bg-brand-pistachio/10 border border-brand-pistachio text-brand-pistachio rounded font-serif font-bold">1.5kg</span>
-                                    </div>
-                                    <p className="text-xs font-bold uppercase tracking-widest text-brand-gold bg-brand-dark px-3 py-1 rounded-full">{t.extraTopping}</p>
-                                 </div>
-                              </div>
-                           </div>
-
-                        </div>
-                     </div>
-                  )}
-
-                  {/* ================= WAFFLE CONTENT ================= */}
-                  {activeCategory === 'waffles' && (
-                     <div className="flex flex-col lg:flex-row h-full">
-                        <div className="lg:w-1/2 relative min-h-[300px] lg:h-auto bg-cover bg-center" style={{ backgroundImage: `url(${waffleImage})` }}>
-
-                           <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent flex flex-col justify-end p-8">
-                              <div className="text-brand-gold uppercase tracking-widest text-sm font-bold mb-2">Exclusive Recipe</div>
-                              <h2 className="text-white font-serif text-4xl lg:text-5xl">{t.heritage}</h2>
-                           </div>
-                        </div>
-                        <div className="lg:w-1/2 p-8 md:p-16 bg-brand-cream/30">
-                           <div className="space-y-8">
-                              <div>
-                                 <h3 className="font-serif text-3xl text-brand-dark mb-4">{t.grandma}</h3>
-                                 <p className="text-gray-700 leading-relaxed italic border-l-4 border-brand-gold pl-4">
-                                    {t.grandmaDesc}
-                                 </p>
-                              </div>
-
-                              <div className="bg-white p-8 rounded-lg shadow-sm border border-brand-dark/5">
-                                 <h4 className="font-bold text-brand-dark uppercase tracking-widest mb-6">{t.create}</h4>
-
-                                 <div className="space-y-6">
-                                    <div className="flex items-start gap-4">
-                                       <div className="bg-brand-dark text-white w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-serif font-bold">1</div>
-                                       <div>
-                                          <span className="block font-bold text-lg text-brand-dark">{t.base}</span>
-                                          <span className="text-gray-600 text-sm">{t.baseDesc}</span>
-                                       </div>
-                                    </div>
-
-                                    <div className="w-px h-8 bg-gray-300 ml-4"></div>
-
-                                    <div className="flex items-start gap-4">
-                                       <div className="bg-brand-gold text-brand-dark w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-serif font-bold">2</div>
-                                       <div>
-                                          <span className="block font-bold text-lg text-brand-dark">{t.addGelato}</span>
-                                          <span className="text-gray-600 text-sm">{t.addGelatoDesc}</span>
-                                          <div className="flex gap-2 mt-2">
-                                             <span className="px-2 py-1 bg-brand-cream text-xs border border-brand-dark/20 rounded">+ 1 Scoop</span>
-                                             <span className="px-2 py-1 bg-brand-cream text-xs border border-brand-dark/20 rounded">+ 2 Scoops</span>
-                                             <span className="px-2 py-1 bg-brand-cream text-xs border border-brand-dark/20 rounded">+ 3 Scoops</span>
-                                          </div>
-                                       </div>
-                                    </div>
-                                 </div>
-                              </div>
-                           </div>
-                        </div>
-                     </div>
-                  )
-                  }
-
-                  {/* ================= COFFEE CONTENT ================= */}
-                  {
-                     activeCategory === 'coffee' && (
-                        <div className="p-8 md:p-16 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
-                           <div className="max-w-5xl mx-auto">
-                              <div className="flex flex-col md:flex-row items-center justify-between mb-12 gap-6">
-                                 <div>
-                                    <h3 className="font-serif text-4xl text-brand-dark">{t.coffeeColl}</h3>
-                                    <p className="text-brand-gold uppercase tracking-widest text-sm mt-2">Strictly Classic</p>
-                                    {language === 'GR' && (
-                                       <p className="text-gray-600 mt-4 max-w-2xl text-sm leading-relaxed">
-                                          Οι καλύτερες ποικιλίες καφέ των Κολομβιανών Άνδεων και του Espirito Santo της Βραζιλίας επιλέχθηκαν με τεράστια προσοχή και καβουρντίστηκαν με μεγάλη φροντίδα αλλά και γνώση από τους μεγαλύτερους γνώστες του καφέ για να δημιουργηθεί το πιο ευωδιαστό και νοστιμότερο Ιταλικό blend. Εμείς στο BOMBOLO φροντίζουμε να τον παρασκευάσουμε με τον «Ιταλικότερο» τρόπο για να σας ταξιδέψουμε στην Fontana di Trevi και στην Piazza San Marco…….
-                                       </p>
-                                    )}
-                                 </div>
-                                 <div className="bg-brand-dark text-brand-gold px-6 py-3 rounded-full font-bold uppercase text-xs tracking-widest shadow-lg flex items-center gap-2">
-                                    <IceCream size={16} /> {t.tip}
-                                 </div>
-                              </div>
-
-                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                 {coffees.map((c, idx) => (
-                                    <div key={idx} className="group bg-white/50 hover:bg-white p-6 rounded-lg transition-all duration-300 border border-transparent hover:border-brand-gold/30 hover:shadow-lg">
-                                       <div className="flex items-center gap-4 mb-3">
-                                          <div className="p-3 bg-brand-dark/5 rounded-full text-brand-dark group-hover:bg-brand-gold group-hover:text-brand-dark transition-colors">
-                                             <c.icon size={24} strokeWidth={1.5} />
-                                          </div>
-                                          <h4 className="font-serif text-xl font-bold text-brand-dark group-hover:text-brand-gold transition-colors">{c.name}</h4>
-                                       </div>
-                                       <div className="h-px w-12 bg-brand-gold/50 mb-3"></div>
-                                       <p className="text-gray-600 text-sm leading-relaxed">{c.desc}</p>
-                                    </div>
-                                 ))}
-                              </div>
-                           </div>
-                        </div>
-                     )
-                  }
-
-                  {/* ================= SWEETS CONTENT ================= */}
-                  {
-                     activeCategory === 'sweets' && (
-                        <div className="p-8 md:p-12">
-                           <div className="text-center mb-12">
-                              <h3 className="font-serif text-4xl text-brand-dark">{t.desserts}</h3>
-                              <p className="text-gray-500 mt-2">Classic desserts.</p>
-                           </div>
-
-                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                              {/* Card 1 */}
-                              <div className="bg-brand-cream/30 p-8 rounded-xl border border-brand-dark/5 flex gap-6 items-start hover:bg-brand-cream transition-colors">
-                                 <div className="bg-brand-dark text-brand-gold p-3 rounded-full shrink-0">
-                                    <Star size={24} fill="currentColor" />
-                                 </div>
-                                 <div>
-                                    <h4 className="font-serif text-2xl font-bold text-brand-dark mb-2">Profiterole</h4>
-                                    <p className="text-gray-600 leading-relaxed text-sm">
-                                       {language === 'GR'
-                                          ? 'Αφράτα σου γεμιστά με πλούσια κρέμα (ή παγωτό), σερβιρισμένα με απαλή σάλτσα από εκλεκτή σοκολάτα Λατινικής Αμερικής.'
-                                          : 'Airy choux pastry filled with rich cream (or gelato), served with a smooth sauce made from fine chocolate from Latin America.'}
-                                    </p>
-                                 </div>
-                              </div>
-
-                              {/* Card 2 */}
-                              <div className="bg-brand-cream/30 p-8 rounded-xl border border-brand-dark/5 flex gap-6 items-start hover:bg-brand-cream transition-colors">
-                                 <div className="bg-brand-dark text-brand-gold p-3 rounded-full shrink-0">
-                                    <Star size={24} fill="currentColor" />
-                                 </div>
-                                 <div>
-                                    <h4 className="font-serif text-2xl font-bold text-brand-dark mb-2">Gelato Chicago</h4>
-                                    <p className="text-gray-600 leading-relaxed text-sm">
-                                       {language === 'GR'
-                                          ? 'Σοκολάτα gelato με έντονη γεύση, συνοδευόμενη από σάλτσα προφιτερόλ και σαντιγί.'
-                                          : 'Chocolate gelato with intense flavor, accompanied by profiterole sauce and finished with whipped cream.'}
-                                    </p>
-                                 </div>
-                              </div>
-
-                              {/* Card 3 */}
-                              <div className="bg-brand-cream/30 p-8 rounded-xl border border-brand-dark/5 flex gap-6 items-start hover:bg-brand-cream transition-colors">
-                                 <div className="bg-brand-dark text-brand-gold p-3 rounded-full shrink-0">
-                                    <Cake size={24} />
-                                 </div>
-                                 <div>
-                                    <h4 className="font-serif text-2xl font-bold text-brand-dark mb-2">Tiramisu</h4>
-                                    <p className="text-gray-600 leading-relaxed text-sm">
-                                       {language === 'GR'
-                                          ? 'Φρέσκο τιραμισού με πλούσιο μασκαρπόνε και λικέρ αμαρέτο.'
-                                          : 'Fresh tiramisu with rich mascarpone and amaretto liqueur.'}
-                                    </p>
-                                 </div>
-                              </div>
-
-                              {/* Card 4 */}
-                              <div className="bg-brand-cream/30 p-8 rounded-xl border border-brand-dark/5 flex gap-6 items-start hover:bg-brand-cream transition-colors">
-                                 <div className="bg-brand-dark text-brand-gold p-3 rounded-full shrink-0">
-                                    <Cake size={24} />
-                                 </div>
-                                 <div>
-                                    <h4 className="font-serif text-2xl font-bold text-brand-dark mb-2">Zuppa Inglese</h4>
-                                    <p className="text-gray-600 leading-relaxed text-sm">
-                                       {language === 'GR'
-                                          ? 'Παραδοσιακό ιταλικό γλυκό με στρώσεις παντεσπάνι εμποτισμένο σε λικέρ Alkermes, με επικάλυψη πλούσιας σοκολάτας.'
-                                          : 'Traditional Italian treat with layers of sponge base soaked in Alkermes liqueur, topped with rich chocolate.'}
-                                    </p>
-                                 </div>
-                              </div>
-                           </div>
-                        </div>
-                     )
-                  }
-
-
-               </div >
-            </Reveal >
-
-            {/* CTA BUTTON */}
-            < Reveal width="100%" delay={800} >
-               <div className="mt-12 text-center">
-                  <p className="font-serif text-2xl text-brand-dark mb-6 italic">
-                     {language === 'GR' ? 'Έτοιμοι για δοκιμή;' : 'Ready to taste?'}
-                  </p>
-                  <a
-                     href="#locations"
-                     className="inline-block px-12 py-4 bg-brand-dark text-brand-gold font-bold tracking-widest uppercase hover:bg-brand-gold hover:text-brand-dark transition-all duration-300 rounded-sm shadow-xl hover:shadow-2xl hover:-translate-y-1"
-                  >
-                     {language === 'GR' ? 'Επισκεφθειτε μας' : 'Visit Us'}
-                  </a>
+         {/* Serving */}
+         <div className="wrap pb-28 lg:pb-44">
+            <h2 className="font-serif text-4xl lg:text-5xl text-brand-red">{t.serveTitle}</h2>
+            <div className="mt-10 grid lg:grid-cols-[0.7fr_1.2fr_1.4fr] border-t border-brand-red/25 lg:divide-x divide-brand-red/25">
+               <div className="py-8 lg:pr-10 border-b lg:border-b-0 border-brand-red/25">
+                  <h3 className="font-serif text-2xl text-brand-red">{t.cone}</h3>
+                  <p className="mt-3 max-w-[20em]">{t.coneText}</p>
                </div>
-            </Reveal >
-         </div >
+               <div className="py-8 lg:px-10 border-b lg:border-b-0 border-brand-red/25">
+                  <h3 className="font-serif text-2xl text-brand-red">{t.cup}</h3>
+                  <ul className="mt-6 grid grid-cols-4 gap-2 items-end">
+                     <Tub label="S" note={t.upTo(2)} scale={0.62} />
+                     <Tub label="M" note={t.upTo(3)} scale={0.74} />
+                     <Tub label="L" note={t.upTo(4)} scale={0.87} />
+                     <Tub label="XL" note={t.upTo(4)} scale={1} />
+                  </ul>
+               </div>
+               <div className="py-8 lg:pl-10">
+                  <h3 className="font-serif text-2xl text-brand-red">{t.home}</h3>
+                  <ul className="mt-6 grid grid-cols-5 gap-2 items-end">
+                     {[350, 500, 750, 1000, 1500].map((g) => (
+                        <Tub key={g} filled label={g < 1000 ? `${g} g` : `${(g / 1000).toLocaleString(language === 'GR' ? 'el' : 'en')} kg`} scale={Math.cbrt(g / 1500)} />
+                     ))}
+                  </ul>
+                  <p className="mt-5">{t.homeText}</p>
+               </div>
+            </div>
+         </div>
 
-      </div >
+         {/* Waffle */}
+         <div className="grid lg:grid-cols-[1.15fr_1fr] bg-brand-dark text-brand-cream">
+            <div className="relative min-h-[22rem] sm:min-h-[30rem] lg:min-h-[48rem] overflow-hidden">
+               <img src={waffle} srcSet={`${waffleSm} 1100w, ${waffle} 1920w`} sizes="(min-width: 1024px) 54vw, 100vw" alt={t.waffleAlt} loading="lazy" className="drift absolute inset-0 w-full h-full object-cover object-[45%_50%]" />
+            </div>
+            <div className="px-[var(--gutter)] lg:pl-16 xl:pl-24 py-16 lg:py-24 self-center">
+               <h2 className="display max-w-[9em]">{t.waffleTitle}</h2>
+               <div className="mt-8 space-y-5 text-lg max-w-[32em] text-brand-cream/90">
+                  {t.waffle.map((p) => <p key={p}>{p}</p>)}
+                  <p className="font-serif italic text-2xl leading-snug text-brand-cream pt-3">{t.waffleAdd}</p>
+               </div>
+            </div>
+         </div>
+
+         {/* Sweets */}
+         <div className="relative bg-brand-dark text-brand-cream overflow-hidden">
+            <div className="relative h-[115vw] max-h-[80svh] lg:h-[92svh] lg:max-h-[62rem] overflow-hidden">
+               <img src={cones} alt={t.conesAlt} loading="lazy" className="drift w-full h-full object-cover object-[46%_50%]" />
+               <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-brand-dark to-transparent" />
+               <h2 className="absolute bottom-0 inset-x-0 wrap font-serif text-[clamp(4.5rem,17vw,17rem)] leading-[0.95] tracking-[-0.03em]">{t.sweetsTitle}</h2>
+            </div>
+            <dl className="wrap pt-10 lg:pt-16 pb-20 lg:pb-32 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10">
+               {t.sweets.map(([name, desc]) => (
+                  <div key={name} className="py-6 border-t border-brand-cream/30">
+                     <dt lang="it" className="font-serif text-3xl">{name}</dt>
+                     <dd className="mt-2 text-brand-cream/90">{desc}</dd>
+                  </div>
+               ))}
+            </dl>
+         </div>
+
+         {/* Coffee */}
+         <div className="relative bg-[#26262b] text-brand-cream overflow-hidden">
+            <div className="relative h-[115vw] max-h-[75svh] lg:max-h-none overflow-hidden lg:absolute lg:inset-y-0 lg:left-0 lg:w-[74%] lg:h-auto">
+               <img src={affogato} srcSet={`${affogatoSm} 1100w, ${affogato} 1920w`} sizes="(min-width: 1024px) 74vw, 100vw" alt={t.coffeeAlt} loading="lazy" className="drift w-full h-full object-cover object-[40%_70%] lg:object-[50%_70%]" />
+               <div className="hidden lg:block absolute inset-0 bg-gradient-to-l from-[#26262b] via-transparent via-40% to-transparent" />
+            </div>
+            <div className="relative wrap py-14 lg:py-36 lg:min-h-[min(100svh,64rem)] lg:flex lg:justify-end lg:items-center">
+               <div className="lg:w-[38%]">
+                  <h2 className="display">{t.coffeeTitle}</h2>
+                  <p className="mt-6 text-lg">{t.coffeeText}</p>
+                  <ul className="mt-9 grid grid-cols-2 gap-x-8 font-serif text-xl lg:text-2xl border-t border-brand-cream/30">
+                     {t.coffees.map((c) => <li key={c} className="py-2.5 border-b border-brand-cream/30">{c}</li>)}
+                  </ul>
+               </div>
+            </div>
+         </div>
+      </div>
    );
 };
 
