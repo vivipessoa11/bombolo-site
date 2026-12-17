@@ -91,6 +91,10 @@ p {
   }
 }
 
+.signora-layer {
+  transition: transform 1s var(--ease);
+}
+
 .signora-drop {
   animation: signora-drop 4.2s cubic-bezier(0.55, 0, 0.9, 0.45) infinite;
   transform-box: fill-box;

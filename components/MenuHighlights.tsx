@@ -78,12 +78,12 @@ const Tub: React.FC<{ label: string; note?: string; scale: number; filled?: bool
    </li>
 );
 
-const MenuHighlights: React.FC<{ language: Language }> = ({ language }) => {
+const MenuHighlights: React.FC<{ language: Language; onOpenDelivery: () => void }> = ({ language, onOpenDelivery }) => {
    const t = COPY[language];
    return (
       <div className="bg-brand-cream text-brand-text">
          <div className="wrap pb-16 lg:pb-24">
-            <FlavorExplorer language={language} />
+            <FlavorExplorer language={language} onOpenDelivery={onOpenDelivery} />
          </div>
 
          {/* Two close-ups */}

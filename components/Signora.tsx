@@ -1,9 +1,7 @@
 import React, { useId, useState } from 'react';
 import { FIGURE_PATH, WORDMARK_PATH } from '../src/brand/logoPaths';
+import { CUTS, DRESS, FOLDS, LAYER } from '../src/brand/dress';
 
-/** Inside of her dress, following the line work of the original logo. */
-const DRESS =
-   'M1080 668C965 728 778 845 753 985C745 1058 788 1100 820 1112C862 1130 902 1122 932 1118L948 1152C1044 1160 1102 1112 1136 1062C1192 958 1170 780 1080 668Z';
 /** Ripples of variegato falling along the folds. */
 const RIPPLES = [
    'M1074 690C1000 800 860 880 800 1080',
@@ -17,12 +15,14 @@ const POUR =
 interface SignoraProps {
    /** [gelato, ripple] */
    color: readonly [string, string];
+   /** Up to four flavours poured one over the other. Wins over `color`. */
+   layers?: (readonly [string, string])[];
    className?: string;
    drop?: boolean;
    style?: React.CSSProperties;
 }
 
-const Signora: React.FC<SignoraProps> = ({ color, className = '', drop = false, style }) => {
+const Signora: React.FC<SignoraProps> = ({ color, layers: poured = [], className = '', drop = false, style }) => {
    const clip = useId();
    const [layers, setLayers] = useState({ prev: color, cur: color });
    if (layers.cur[0] !== color[0] || layers.cur[1] !== color[1]) setLayers({ prev: layers.cur, cur: color });
@@ -40,8 +40,16 @@ const Signora: React.FC<SignoraProps> = ({ color, className = '', drop = false, 
       <svg viewBox="700 165 850 1240" className={`signora ${className}`} style={style} aria-hidden="true" focusable="false">
          <defs><clipPath id={clip}><path d={DRESS} /></clipPath></defs>
          <g clipPath={`url(#${clip})`}>
+            {poured.length === 0 && <>
             <g>{gelato(layers.prev)}</g>
             <g key={layers.cur.join()} className="signora-pour">{gelato(layers.cur)}</g>
+            </>}
+            {poured.map(([base, edge], i) => (
+               <g key={i} className="signora-layer" style={{ transform: `translateY(${CUTS[poured.length][i]}px)` }}>
+                  <path key={base} className="signora-pour" d={LAYER} fill={base} stroke={edge} strokeWidth="7" />
+               </g>
+            ))}
+            {poured.length > 0 && <g fill="none" stroke="#2B1A17" strokeLinecap="round" strokeWidth="20" opacity="0.07">{FOLDS.map((d) => <path key={d} d={d} />)}</g>}
          </g>
          <path d={FIGURE_PATH} fill="currentColor" fillRule="evenodd" />
          {drop && <path className="signora-drop" d="M942 1372C950 1394 962 1404 962 1420A20 20 0 0 1 922 1420C922 1404 934 1394 942 1372Z" fill="currentColor" />}

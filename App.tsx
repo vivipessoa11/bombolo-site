@@ -97,7 +97,7 @@ export default function App() {
 
         {/* Menu Section - ID matches Navbar link */}
         <section id="menu">
-          <MenuHighlights language={language} />
+          <MenuHighlights language={language} onOpenDelivery={() => setIsDeliveryOpen(true)} />
         </section>
 
         {/* Reviews Section */}

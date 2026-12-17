@@ -1,9 +1,11 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Check, Plus, Search, X } from 'lucide-react';
 import type { Language } from '../App';
 import { flavorData, type Flavor, type FlavorCategory, type ShopCode } from '../src/data/flavors';
 import { flavorColor } from '../src/data/flavorColors';
 import Signora from './Signora';
+import { LookBar, LookPanel } from './SignoraLook';
+import { MAX_FLAVORS } from '../src/brand/dress';
 
 /* ------------------------------------------------------------------ */
 /*  Data helpers (everything is derived from src/data/flavors.ts)      */
@@ -63,6 +65,7 @@ const COPY = {
    GR: {
       today: (n: number) => (n === 1 ? '1 γεύση σήμερα' : `${n} γεύσεις σήμερα`),
       more: (n: number) => `Δείτε άλλες ${n}`,
+      dress: 'Ντύστε τη σινιόρα. Διαλέξτε έως 4 γεύσεις και δείτε το φόρεμά της.',
       seasonal: 'Χριστουγεννιάτικο',
       unavailable: 'Μη διαθέσιμο σήμερα',
       shopsLabel: 'Επιλέξτε κατάστημα',
@@ -90,6 +93,7 @@ const COPY = {
    EN: {
       today: (n: number) => (n === 1 ? '1 flavour today' : `${n} flavours today`),
       more: (n: number) => `See ${n} more`,
+      dress: 'Dress the signora. Pick up to 4 flavours and watch her dress.',
       seasonal: 'Festive',
       unavailable: 'Not available today',
       shopsLabel: 'Choose a shop',
@@ -130,7 +134,7 @@ const chip = (on: boolean) =>
       ? 'bg-brand-red border-brand-red text-brand-cream'
       : 'border-brand-red/35 text-brand-red hover:border-brand-red'}`;
 
-const FlavorExplorer: React.FC<{ language: Language }> = ({ language }) => {
+const FlavorExplorer: React.FC<{ language: Language; onOpenDelivery: () => void }> = ({ language, onOpenDelivery }) => {
    const t = COPY[language];
    const uid = useId();
 
@@ -141,6 +145,8 @@ const FlavorExplorer: React.FC<{ language: Language }> = ({ language }) => {
    const [answers, setAnswers] = useState<Answers>(NO_ANSWERS);
    const [opened, setOpened] = useState<string[]>([]);
    const [activeId, setActiveId] = useState('pistacchio');
+   const [picked, setPicked] = useState<string[]>([]);
+   const [inView, setInView] = useState(false);
    const listRef = useRef<HTMLDivElement>(null);
 
    /* visible = available today (the only list that is counted and used by the finder)
@@ -176,6 +182,21 @@ const FlavorExplorer: React.FC<{ language: Language }> = ({ language }) => {
       root.querySelectorAll('[data-flavor]').forEach((el) => io.observe(el));
       return () => io.disconnect();
    }, [groups]);
+
+   /* The phone bar shows only while the list is on screen. */
+   useEffect(() => {
+      const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: '-35% 0px -35% 0px' });
+      io.observe(listRef.current!);
+      return () => io.disconnect();
+   }, []);
+
+   const looks = picked.map((id) => ITEMS.find((f) => f.id === id)!);
+   const full = picked.length >= MAX_FLAVORS;
+   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < MAX_FLAVORS ? [...p, id] : p));
+   const look = {
+      language, flavors: looks, colors: looks.map((f) => flavorColor(f.id, f.category)),
+      onRemove: toggle, onClear: () => setPicked([]), onOpenDelivery,
+   };
 
    const shown = [...visible, ...resting];
    const active = shown.find((f) => f.id === activeId) ?? shown[0] ?? ITEMS.find((f) => f.id === 'fior-di-latte')!;
@@ -276,7 +297,9 @@ const FlavorExplorer: React.FC<{ language: Language }> = ({ language }) => {
 
          {cat === 'nosugar' && <p className="mt-8 max-w-[42em]">{t.askStore} {t.popupText}</p>}
 
-         <div className="mt-12 lg:mt-20 grid grid-cols-[minmax(0,1fr)_6.5rem] sm:grid-cols-[minmax(0,1fr)_12rem] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-x-5 lg:gap-x-20">
+         <p className="mt-12 lg:mt-16 font-serif italic text-2xl lg:text-3xl text-brand-red max-w-[24em]">{t.dress}</p>
+
+         <div className="mt-10 lg:mt-12 grid grid-cols-[minmax(0,1fr)_6.5rem] sm:grid-cols-[minmax(0,1fr)_12rem] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-x-5 lg:gap-x-20">
             <div ref={listRef} className="min-w-0">
                {groups.map((g) => {
                   // Only shorten the plain full list: a filter or a search shows everything it found
@@ -287,6 +310,7 @@ const FlavorExplorer: React.FC<{ language: Language }> = ({ language }) => {
                      <ul>
                         {g.items.map((f, i) => {
                            const on = f.id === active.id;
+                           const worn = picked.includes(f.id);
                            const dim = g.off || (finderActive && !isMatch(f));
                            return (
                               <li
@@ -296,9 +320,23 @@ const FlavorExplorer: React.FC<{ language: Language }> = ({ language }) => {
                                  onClick={() => setActiveId(f.id)}
                                  className={`${hiddenCount && i >= PHONE_LIMIT ? 'hidden lg:grid' : 'grid'} border-t border-brand-red/20 py-4 lg:py-5 xl:grid-cols-[1.7fr_1fr] gap-x-8 gap-y-1 items-baseline`}
                               >
-                                 <span className={`font-serif text-[1.6rem] sm:text-4xl lg:text-[2.6rem] leading-[1.1] tracking-[-0.01em] transition-[color,transform] duration-500 ${on ? 'text-brand-red lg:translate-x-3' : dim ? 'text-brand-text/55' : 'text-brand-text'}`}>
-                                    {f.name}
-                                 </span>
+                                 <button
+                                    type="button"
+                                    aria-pressed={worn}
+                                    disabled={g.off || (full && !worn)}
+                                    onClick={() => toggle(f.id)}
+                                    className={`group text-left flex items-start justify-between gap-3 font-serif text-[1.6rem] sm:text-4xl lg:text-[2.6rem] leading-[1.1] tracking-[-0.01em] transition-colors duration-500 ${on || worn ? 'text-brand-red' : dim ? 'text-brand-text/55' : 'text-brand-text'}`}
+                                 >
+                                    <span className="min-w-0">{f.name}</span>
+                                    {!g.off && (
+                                       <span
+                                          aria-hidden="true"
+                                          className={`shrink-0 w-8 h-8 lg:w-10 lg:h-10 rounded-full border flex items-center justify-center transition-colors ${worn ? 'border-brand-red bg-brand-red text-brand-cream' : full ? 'border-brand-red/20 text-brand-red/30' : 'border-brand-red/40 text-brand-red group-hover:border-brand-red'}`}
+                                       >
+                                          {worn ? <Check size={17} /> : <Plus size={17} />}
+                                       </span>
+                                    )}
+                                 </button>
                                  <span className={`text-[0.98rem] leading-snug ${dim && !on ? 'text-brand-text/75' : 'text-brand-text/90'}`}>
                                     {f.desc[language]}
                                     {f.tag === 'seasonal' && <span className="text-brand-red"> {t.seasonal}.</span>}
@@ -324,16 +362,19 @@ const FlavorExplorer: React.FC<{ language: Language }> = ({ language }) => {
             </div>
 
             {/* She wears whatever you are looking at */}
-            <div aria-hidden="true">
+            <div>
                <div className="sticky top-[34vh] lg:top-[calc(var(--banner-h,0px)+var(--nav-h)+3vh)] text-brand-red">
-                  <Signora color={flavorColor(active.id, active.category)} drop className="block w-[7.25rem] sm:w-48 lg:w-auto h-auto lg:h-[min(62vh,40rem)] max-w-none lg:mx-auto" />
-                  <div className="hidden lg:block text-center mt-12">
+                  <Signora color={flavorColor(active.id, active.category)} layers={look.colors} drop className={`block w-[7.25rem] sm:w-48 lg:w-auto h-auto max-w-none lg:mx-auto ${looks.length ? 'lg:h-[min(38vh,30rem)]' : 'lg:h-[min(62vh,40rem)]'}`} />
+                  {looks.length > 0 ? <div className="hidden lg:block mt-8"><LookPanel {...look} /></div> : (
+                  <div className="hidden lg:block text-center mt-12" aria-hidden="true">
                      <p className="font-serif italic text-3xl">{active.name}</p>
                      <p className="mt-1 text-brand-text/80">{whereText(active)}</p>
                   </div>
+                  )}
                </div>
             </div>
          </div>
+         <LookBar {...look} visible={inView} />
       </section>
    );
 };
