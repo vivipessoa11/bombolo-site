@@ -146,6 +146,7 @@ const FlavorExplorer: React.FC<{ language: Language; onOpenDelivery: () => void 
    const [opened, setOpened] = useState<string[]>([]);
    const [activeId, setActiveId] = useState('pistacchio');
    const [picked, setPicked] = useState<string[]>([]);
+   const figureRef = useRef<HTMLDivElement>(null);
    const [inView, setInView] = useState(false);
    const listRef = useRef<HTMLDivElement>(null);
 
@@ -188,6 +189,34 @@ const FlavorExplorer: React.FC<{ language: Language; onOpenDelivery: () => void 
       const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: '-35% 0px -35% 0px' });
       io.observe(listRef.current!);
       return () => io.disconnect();
+   }, []);
+
+   /* Computers: when the list ends, she shrinks and fades in place, so the header never cuts her head. */
+   useEffect(() => {
+      const el = figureRef.current!;
+      let raf = 0;
+      const update = () => {
+         raf = 0;
+         const sticky = el.parentElement!;
+         const pushed = window.innerWidth < 1024 ? 0 : Math.max(0, parseFloat(getComputedStyle(sticky).top) - sticky.getBoundingClientRect().top);
+         const box = sticky.parentElement!.getBoundingClientRect();
+         const leaving = pushed > 0 && box.top < 0;
+         const k = leaving ? Math.max(0, 1 - pushed / el.offsetHeight) : 1;
+         el.style.transform = k < 1 ? `scale(${k})` : '';
+         el.style.opacity = k < 1 ? String(Math.min(1, Math.max(0, (k - 0.2) / 0.3))) : '';
+      };
+      const ask = () => { raf ||= requestAnimationFrame(update); };
+      const ro = new ResizeObserver(ask);
+      ro.observe(el);
+      ro.observe(listRef.current!);
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      return () => {
+         cancelAnimationFrame(raf);
+         ro.disconnect();
+         window.removeEventListener('scroll', ask);
+         window.removeEventListener('resize', ask);
+      };
    }, []);
 
    const looks = picked.map((id) => ITEMS.find((f) => f.id === id)!);
@@ -364,7 +393,9 @@ const FlavorExplorer: React.FC<{ language: Language; onOpenDelivery: () => void 
             {/* She wears whatever you are looking at */}
             <div>
                <div className="sticky top-[34vh] lg:top-[calc(var(--banner-h,0px)+var(--nav-h)+3vh)] text-brand-red">
-                  <Signora color={flavorColor(active.id, active.category)} layers={look.colors} drop className={`block w-[7.25rem] sm:w-48 lg:w-auto h-auto max-w-none lg:mx-auto ${looks.length ? 'lg:h-[min(36vh,30rem)]' : 'lg:h-[min(62vh,40rem)]'}`} />
+                  <div ref={figureRef} className="origin-bottom">
+                     <Signora color={flavorColor(active.id, active.category)} layers={look.colors} drop className={`block w-[7.25rem] sm:w-48 lg:w-auto h-auto max-w-none lg:mx-auto ${looks.length ? 'lg:h-[min(36vh,30rem)]' : 'lg:h-[min(62vh,40rem)]'}`} />
+                  </div>
                   {looks.length > 0 ? <div className="hidden lg:block mt-6"><LookPanel {...look} /></div> : (
                   <div className="hidden lg:block text-center mt-12" aria-hidden="true">
                      <p className="font-serif italic text-3xl">{active.name}</p>
