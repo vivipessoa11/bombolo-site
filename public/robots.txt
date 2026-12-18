@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bombologelato.com/sitemap.xml
+Sitemap: https://www.bombologelato.com/sitemap.xml
