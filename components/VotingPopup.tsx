@@ -9,7 +9,7 @@ interface VotingPopupProps {
 export const VOTING_URL = 'https://bestofthessaloniki.com/voting-top-100-awards/';
 // Voting closes Monday 18 January 2027, 13:00 Greek time (UTC+2)
 export const VOTING_DEADLINE = new Date('2027-01-18T13:00:00+02:00');
-const TERMS_URL = 'https://bestofthessaloniki.com/%CE%BF%CF%81%CE%BF%CE%B9-%CF%83%CF%85%CE%BC%CE%BC%CE%B5%CF%84%CE%BF%CF%87%CE%B7%CF%83-%CE%B4%CE%B9%CE%B1%CE%B3%CF%89%CE%BD%CE%B9%CF%83%CE%BC%CE%BF%CF%85-best-of-thessaloniki-top-100-food-drink-award/';
+const TERMS_URL = 'https://bestofthessaloniki.com/%ce%bf%cf%81%ce%bf%ce%b9-%cf%83%cf%85%ce%bc%ce%bc%ce%b5%cf%84%ce%bf%cf%87%ce%b7%cf%83-%ce%b4%ce%b9%ce%b1%ce%b3%cf%89%ce%bd%ce%b9%cf%83%ce%bc%ce%bfy-best-of-thessaloniki-top-100-food-drink-award/';
 const STORAGE_KEY = 'votingPopupDismissedAt';
 // After closing, show again only after 3 days
 const HIDE_FOR_MS = 3 * 24 * 60 * 60 * 1000;
